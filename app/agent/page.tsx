@@ -100,6 +100,7 @@ export default async function AgentDashboard() {
                 { href: "/agent/properties/add", label: "Add Property", icon: "➕" },
                 { href: "/agent/search", label: "Search Properties", icon: "🔍" },
                 { href: "/agent/properties", label: "My Listings", icon: "📋" },
+                { href: "/agent/settings", label: "Change Password", icon: "🔑" },
               ].map((a) => (
                 <Link
                   key={a.href}

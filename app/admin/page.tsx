@@ -9,10 +9,12 @@ export default async function AdminDashboard() {
   const role = (session?.user as { role?: string } | undefined)?.role;
   if (!session?.user?.id || role !== "ADMIN") redirect("/login");
 
-  const [totalAgents, activeAgents, totalProperties, recentActivity, propertiesByStatus] = await Promise.all([
-    prisma.user.count({ where: { role: "AGENT", deletedAt: null } }),
-    prisma.user.count({ where: { role: "AGENT", isActive: true, deletedAt: null } }),
-    prisma.property.count({ where: { deletedAt: null } }),
+  const [agentsByStatus, recentActivity, propertiesByStatus] = await Promise.all([
+    prisma.user.groupBy({
+      by: ["isActive"],
+      where: { role: "AGENT", deletedAt: null },
+      _count: { isActive: true },
+    }),
     prisma.activityLog.findMany({
       take: 8,
       orderBy: { createdAt: "desc" },
@@ -25,10 +27,14 @@ export default async function AdminDashboard() {
     }),
   ]);
 
+  const activeAgents = agentsByStatus.find((a) => a.isActive)?._count.isActive ?? 0;
+  const totalAgents = agentsByStatus.reduce((sum, a) => sum + a._count.isActive, 0);
+
   const statusMap = propertiesByStatus.reduce((acc, s) => {
     acc[s.status] = s._count.status;
     return acc;
   }, {} as Record<string, number>);
+  const totalProperties = propertiesByStatus.reduce((sum, s) => sum + s._count.status, 0);
 
   const stats = [
     { label: "Total Agents", value: totalAgents, icon: "👥", color: "#6366f1" },

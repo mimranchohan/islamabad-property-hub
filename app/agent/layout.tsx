@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/agent/properties", label: "My Properties", icon: "🏠" },
   { href: "/agent/properties/add", label: "Add Property", icon: "➕" },
   { href: "/agent/search", label: "Search", icon: "🔍" },
+  { href: "/agent/settings", label: "Change Password", icon: "🔑" },
 ];
 
 export default function AgentLayout({ children }: { children: React.ReactNode }) {

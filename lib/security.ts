@@ -19,6 +19,17 @@ import { prisma } from "@/lib/prisma";
 
 const SUPER_ADMIN_EMAIL = "changeyurstyle@gmail.com";
 
+// Short-lived per-instance cache (30s) avoids an extra DB round-trip on every API call
+const AUTH_CACHE_TTL_MS = 30_000;
+const authUserCache = new Map<string, {
+  expiresAt: number;
+  user: { id: string; role: string; isActive: boolean; isSuperAdmin: boolean; email: string | null; deletedAt: Date | null };
+}>();
+
+export function invalidateAuthCache(userId: string) {
+  authUserCache.delete(userId);
+}
+
 /** Returns session user verified against the database or a 401/403 NextResponse */
 export async function requireAuth(): Promise<SessionUser | NextResponse> {
   const session = await auth();
@@ -26,13 +37,28 @@ export async function requireAuth(): Promise<SessionUser | NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Fetch fresh user data from database to prevent session desync
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true, role: true, isActive: true, isSuperAdmin: true, email: true, deletedAt: true },
-  });
+  const userId = session.user.id;
+  const now = Date.now();
+  const cached = authUserCache.get(userId);
 
-  if (!user || user.deletedAt) {
+  let user = cached && cached.expiresAt > now ? cached.user : null;
+
+  if (!user) {
+    // Fetch fresh user data from database to prevent session desync
+    const dbUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, isActive: true, isSuperAdmin: true, email: true, deletedAt: true },
+    });
+    if (!dbUser) {
+      authUserCache.delete(userId);
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    user = dbUser;
+    if (authUserCache.size > 500) authUserCache.clear();
+    authUserCache.set(userId, { user, expiresAt: now + AUTH_CACHE_TTL_MS });
+  }
+
+  if (user.deletedAt) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

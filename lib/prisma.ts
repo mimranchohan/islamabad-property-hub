@@ -13,8 +13,9 @@ function createPrismaClient() {
   // in serverless exhausts the pool → EMAXCONNSESSION. Keep DIRECT_URL for
   // migrations/seed only.
   const connectionString = process.env.DATABASE_URL || process.env.DIRECT_URL!;
-  // Cap connections per serverless instance so we never overwhelm the pooler.
-  const adapter = new PrismaPg({ connectionString, max: 1 });
+  // Use up to 5 pooled connections over Supabase Transaction Pooler (port 6543)
+  // so Promise.all queries run in parallel instead of serializing behind max: 1.
+  const adapter = new PrismaPg({ connectionString, max: 5 });
   return new PrismaClient({ adapter });
 }
 

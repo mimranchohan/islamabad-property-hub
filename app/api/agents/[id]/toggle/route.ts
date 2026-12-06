@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/security";
+import { requireAdmin, invalidateAuthCache } from "@/lib/security";
 
 // PATCH - toggle agent active status
 export async function PATCH(
@@ -23,6 +23,7 @@ export async function PATCH(
     where: { id },
     data: { isActive: !agent.isActive },
   });
+  invalidateAuthCache(id);
 
   return NextResponse.json({ isActive: updated.isActive });
 }
@@ -49,6 +50,7 @@ export async function DELETE(
     where: { id },
     data: { isActive: false },
   });
+  invalidateAuthCache(id);
 
   return NextResponse.json({ success: true });
 }

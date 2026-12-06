@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { sanitizeString, isValidEmail, isValidPassword, isValidPhone, requireAdmin } from "@/lib/security";
+import { sanitizeString, isValidEmail, isValidPassword, isValidPhone, requireAdmin, invalidateAuthCache } from "@/lib/security";
 
 // PATCH - edit an agent's details (name, phone, email, agency, website, password)
 export async function PATCH(
@@ -89,6 +89,7 @@ export async function PATCH(
       data,
       select: { id: true, name: true, email: true, phone: true, agencyName: true, website: true, isActive: true },
     });
+    invalidateAuthCache(id);
     return NextResponse.json(updated);
   } catch (err) {
     console.error("Agent PATCH error:", err);
@@ -117,6 +118,7 @@ export async function DELETE(
       prisma.property.deleteMany({ where: { agentId: id } }),
       prisma.user.delete({ where: { id } }),
     ]);
+    invalidateAuthCache(id);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Agent DELETE error:", err);
