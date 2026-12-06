@@ -19,8 +19,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { data: session } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  useEffect(() => { setSidebarOpen(false); }, [pathname]);
-
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setSidebarOpen(false); };
     window.addEventListener("keydown", handler);
@@ -99,6 +97,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={() => setSidebarOpen(false)}
                 className={`nav-link ${pathname === link.href ? "active" : ""}`}
               >
                 <span>{link.icon}</span>

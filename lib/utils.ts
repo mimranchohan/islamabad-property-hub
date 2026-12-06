@@ -44,3 +44,14 @@ export function timeAgo(date: Date | string) {
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   return `${Math.floor(diff / 86400)}d ago`;
 }
+
+/** Normalize Pakistani / international mobile numbers to canonical form (e.g. 03001234567) */
+export function normalizePhone(value: unknown): string {
+  if (typeof value !== "string") return "";
+  let cleaned = value.replace(/[\s\-().]/g, "").trim();
+  if (cleaned.startsWith("+92")) cleaned = "0" + cleaned.slice(3);
+  else if (cleaned.startsWith("0092")) cleaned = "0" + cleaned.slice(4);
+  else if (/^923\d{9}$/.test(cleaned)) cleaned = "0" + cleaned.slice(2);
+  else if (/^3\d{9}$/.test(cleaned)) cleaned = "0" + cleaned;
+  return cleaned;
+}

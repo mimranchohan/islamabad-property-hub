@@ -13,8 +13,13 @@ export default async function AgentDashboard() {
   if (!userId) redirect("/login");
 
   const [myProperties, recentProperties] = await Promise.all([
-    prisma.property.groupBy({ by: ["status"], where: { agentId: userId }, _count: { status: true } }),
-    prisma.property.findMany({ where: { agentId: userId }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.property.groupBy({ by: ["status"], where: { agentId: userId, deletedAt: null }, _count: { status: true } }),
+    prisma.property.findMany({
+      where: { agentId: userId, deletedAt: null },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, title: true, propertyType: true, sector: true, areaSize: true, areaUnit: true, status: true },
+    }),
   ]);
 
   const statusMap = myProperties.reduce((acc, s) => {
@@ -91,6 +96,7 @@ export default async function AgentDashboard() {
             <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: "1rem" }}>Quick Actions</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {[
+                { href: "/agent/explore", label: "Explore Inventory", icon: "🏘️" },
                 { href: "/agent/properties/add", label: "Add Property", icon: "➕" },
                 { href: "/agent/search", label: "Search Properties", icon: "🔍" },
                 { href: "/agent/properties", label: "My Listings", icon: "📋" },

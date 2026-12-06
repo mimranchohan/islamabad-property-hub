@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { sanitizeString, isValidEmail, isValidPassword, requireAdmin } from "@/lib/security";
+import { sanitizeString, isValidEmail, isValidPassword, isValidPhone, requireAdmin } from "@/lib/security";
 
-// PATCH - edit an agent's details (name, email, phone, agency, website, password)
+// PATCH - edit an agent's details (name, phone, email, agency, website, password)
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -25,8 +25,8 @@ export async function PATCH(
 
   const data: {
     name?: string;
-    email?: string;
-    phone?: string | null;
+    email?: string | null;
+    phone?: string;
     agencyName?: string | null;
     website?: string | null;
     password?: string;
@@ -38,17 +38,30 @@ export async function PATCH(
     data.name = cleanName;
   }
 
-  if (body.email !== undefined) {
-    const cleanEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!isValidEmail(cleanEmail)) return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
-    const existing = await prisma.user.findUnique({ where: { email: cleanEmail } });
-    if (existing && existing.id !== id) {
-      return NextResponse.json({ error: "Email already in use" }, { status: 409 });
+  if (body.phone !== undefined) {
+    const phoneCheck = isValidPhone(body.phone);
+    if (!phoneCheck.ok) return NextResponse.json({ error: phoneCheck.error }, { status: 400 });
+    const existingPhone = await prisma.user.findUnique({ where: { phone: phoneCheck.normalized } });
+    if (existingPhone && existingPhone.id !== id) {
+      return NextResponse.json({ error: "Mobile number already in use" }, { status: 409 });
     }
-    data.email = cleanEmail;
+    data.phone = phoneCheck.normalized;
   }
 
-  if (body.phone !== undefined) data.phone = sanitizeString(body.phone, 20) || null;
+  if (body.email !== undefined) {
+    const cleanEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!cleanEmail) {
+      data.email = null;
+    } else {
+      if (!isValidEmail(cleanEmail)) return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
+      const existing = await prisma.user.findUnique({ where: { email: cleanEmail } });
+      if (existing && existing.id !== id) {
+        return NextResponse.json({ error: "Email already in use" }, { status: 409 });
+      }
+      data.email = cleanEmail;
+    }
+  }
+
   if (body.agencyName !== undefined) data.agencyName = sanitizeString(body.agencyName, 200) || null;
 
   if (body.website !== undefined) {

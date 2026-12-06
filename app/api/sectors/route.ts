@@ -3,8 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { ISLAMABAD_SECTORS } from "@/lib/sectors-data";
 import { sanitizeString, requireAuth, requireAdmin } from "@/lib/security";
 
-const VALID_ZONES = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "P", "R", "S", "T"];
-
 // GET - list all sectors (requires auth)
 export async function GET() {
   const user = await requireAuth();
@@ -22,12 +20,12 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
 
-  const name = sanitizeString(body.name, 50);
-  const zone = sanitizeString(body.zone, 5).toUpperCase();
+  const name = sanitizeString(body.name, 80);
+  const zone = sanitizeString(body.zone, 50);
   const city = sanitizeString(body.city, 50);
 
   if (!name) return NextResponse.json({ error: "Sector name required" }, { status: 400 });
-  if (!zone || !VALID_ZONES.includes(zone)) return NextResponse.json({ error: "Valid zone required (A-T)" }, { status: 400 });
+  if (!zone) return NextResponse.json({ error: "Zone / category is required" }, { status: 400 });
 
   try {
     const sector = await prisma.sector.create({

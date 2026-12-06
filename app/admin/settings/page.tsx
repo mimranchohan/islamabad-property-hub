@@ -7,8 +7,16 @@ export default function AdminSettingsPage() {
   const sessionUser = session?.user as { name?: string; email?: string; isSuperAdmin?: boolean } | undefined;
   const isSuperAdmin = sessionUser?.isSuperAdmin === true;
 
-  // Profile form
-  const [profile, setProfile] = useState({ name: "", email: "", currentPassword: "", newPassword: "", confirmPassword: "" });
+  // Profile form (null name/email means unchanged from sessionUser)
+  const [profile, setProfile] = useState<{
+    name: string | null;
+    email: string | null;
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }>({ name: null, email: null, currentPassword: "", newPassword: "", confirmPassword: "" });
+  const profileName = profile.name ?? sessionUser?.name ?? "";
+  const profileEmail = profile.email ?? sessionUser?.email ?? "";
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -23,14 +31,6 @@ export default function AdminSettingsPage() {
   const [loadingAdmins, setLoadingAdmins] = useState(false);
   const [removeMsg, setRemoveMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  useEffect(() => {
-    if (sessionUser?.name) setProfile(p => ({ ...p, name: sessionUser.name || "", email: sessionUser.email || "" }));
-  }, [session]);
-
-  useEffect(() => {
-    if (isSuperAdmin) fetchAdmins();
-  }, [isSuperAdmin]);
-
   async function fetchAdmins() {
     setLoadingAdmins(true);
     const res = await fetch("/api/admin/list");
@@ -38,6 +38,20 @@ export default function AdminSettingsPage() {
     setAdmins(Array.isArray(data) ? data : []);
     setLoadingAdmins(false);
   }
+
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    let active = true;
+    fetch("/api/admin/list")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setAdmins(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (active) setAdmins([]);
+      });
+    return () => { active = false; };
+  }, [isSuperAdmin]);
 
   async function handleProfileSave(e: React.FormEvent) {
     e.preventDefault();
@@ -51,8 +65,8 @@ export default function AdminSettingsPage() {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: profile.name,
-        email: profile.email,
+        name: profileName,
+        email: profileEmail,
         currentPassword: profile.currentPassword || undefined,
         newPassword: profile.newPassword || undefined,
       }),
@@ -147,11 +161,11 @@ export default function AdminSettingsPage() {
 
                 <div style={{ marginBottom: "0.75rem" }}>
                   <label className="label">Full Name</label>
-                  <input className="input-field" value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} placeholder="Your name" />
+                  <input className="input-field" value={profileName} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} placeholder="Your name" />
                 </div>
                 <div style={{ marginBottom: "0.75rem" }}>
                   <label className="label">Email Address</label>
-                  <input type="email" className="input-field" value={profile.email} onChange={e => setProfile(p => ({ ...p, email: e.target.value }))} placeholder="your@email.com" />
+                  <input type="email" className="input-field" value={profileEmail} onChange={e => setProfile(p => ({ ...p, email: e.target.value }))} placeholder="your@email.com" />
                 </div>
 
                 <div style={{ margin: "1rem 0 0.75rem", padding: "0.6rem 0.75rem", background: "rgba(200,167,80,0.05)", border: "1px solid rgba(200,167,80,0.15)", borderRadius: "8px", fontSize: "0.78rem", color: "#8899aa" }}>

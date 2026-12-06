@@ -4,6 +4,7 @@
 import "server-only";
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { normalizePhone } from "@/lib/utils";
 
 type SessionUser = {
   id?: string;
@@ -28,10 +29,10 @@ export async function requireAuth(): Promise<SessionUser | NextResponse> {
   // Fetch fresh user data from database to prevent session desync
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, isActive: true, isSuperAdmin: true, email: true },
+    select: { id: true, role: true, isActive: true, isSuperAdmin: true, email: true, deletedAt: true },
   });
 
-  if (!user) {
+  if (!user || user.deletedAt) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -66,18 +67,33 @@ export async function requireSuperAdmin(): Promise<SessionUser | NextResponse> {
 
 // ─── Input Sanitization ───────────────────────────────────────────────────────
 
-/** Strip HTML tags and trim */
+/** Strip HTML tags and trim (React escapes plain text automatically on render) */
 export function sanitizeString(value: unknown, maxLen = 500): string {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<[^>]*>/g, "")          // strip HTML tags
-    .replace(/[<>&"'`]/g, (c) => ({   // escape special chars
-      "<": "&lt;", ">": "&gt;",
-      "&": "&amp;", '"': "&quot;",
-      "'": "&#x27;", "`": "&#x60;",
-    }[c] ?? c))
+    .replace(/<[^>]*>/g, "")
     .trim()
     .slice(0, maxLen);
+}
+
+export { normalizePhone };
+
+/** Validate mobile number format */
+export function isValidPhone(phone: unknown): { ok: boolean; normalized: string; error?: string } {
+  if (typeof phone !== "string" || !phone.trim()) {
+    return { ok: false, normalized: "", error: "Mobile number is required" };
+  }
+  const normalized = normalizePhone(phone);
+  if (normalized.startsWith("03")) {
+    if (!/^03\d{9}$/.test(normalized)) {
+      return { ok: false, normalized, error: "Valid Pakistani mobile number required (e.g. 0300-1234567)" };
+    }
+    return { ok: true, normalized };
+  }
+  if (!/^\+?\d{10,15}$/.test(normalized)) {
+    return { ok: false, normalized, error: "Valid mobile number required (10-15 digits)" };
+  }
+  return { ok: true, normalized };
 }
 
 /** Safe integer parse — returns null if invalid */

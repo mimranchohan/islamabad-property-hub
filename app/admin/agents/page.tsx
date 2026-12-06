@@ -1,15 +1,21 @@
 export const dynamic = 'force-dynamic';
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import AgentToggle from "./AgentToggle";
 import AgentActions from "./AgentActions";
 
 export default async function AgentsPage() {
+  const session = await auth();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  if (!session?.user?.id || role !== "ADMIN") redirect("/login");
+
   const agents = await prisma.user.findMany({
-    where: { role: "AGENT" },
+    where: { role: "AGENT", deletedAt: null },
     orderBy: { createdAt: "desc" },
     include: {
-      _count: { select: { properties: true, activityLogs: true } },
+      _count: { select: { properties: { where: { deletedAt: null } }, activityLogs: true } },
     },
   });
 
@@ -50,12 +56,12 @@ export default async function AgentsPage() {
                   <tr key={agent.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{agent.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "#8899aa" }}>{agent.email}</div>
+                      <div style={{ fontSize: "0.75rem", color: "#8899aa" }}>{agent.phone || agent.email || "-"}</div>
                     </td>
                     <td>
-                      <div style={{ fontSize: "0.85rem" }}>{agent.phone || "-"}</div>
+                      <div style={{ fontSize: "0.85rem" }}>{agent.email || "-"}</div>
                       {agent.website && (
-                        <a href={agent.website} target="_blank" style={{ fontSize: "0.75rem", color: "#c8a750" }}>
+                        <a href={agent.website} target="_blank" rel="noreferrer" style={{ fontSize: "0.75rem", color: "#c8a750" }}>
                           Website ↗
                         </a>
                       )}

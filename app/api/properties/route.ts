@@ -2,40 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-logger";
 import { sanitizeString, safeFloat, safeInt, requireAuth } from "@/lib/security";
+import { ISLAMABAD_SECTORS } from "@/lib/sectors-data";
 
 const ALLOWED_TYPES = ["HOUSE","FLAT","APARTMENT","PLOT","COMMERCIAL_PLOT","OFFICE","SHOP","WAREHOUSE","FARM_HOUSE","PENTHOUSE","UPPER_PORTION","LOWER_PORTION","ROOM","STUDIO"];
 const ALLOWED_PURPOSES = ["FOR_SALE", "FOR_RENT"];
 const ALLOWED_PRICE_UNITS = ["PKR", "USD", "LAKH", "CRORE"];
 const ALLOWED_AREA_UNITS = ["MARLA", "KANAL", "SQFT", "SQYD", "SQMETER", "SQ_FT"];
+const ALLOWED_FURNISH = ["FURNISHED", "SEMI", "UNFURNISHED"];
 
 export async function GET(req: NextRequest) {
   const user = await requireAuth();
   if (user instanceof NextResponse) return user;
 
   const { searchParams } = new URL(req.url);
-  const query        = sanitizeString(searchParams.get("q") || "");
-  const sector       = sanitizeString(searchParams.get("sector") || "");
-  const zone         = sanitizeString(searchParams.get("zone") || "");
-  const propertyType = sanitizeString(searchParams.get("type") || "");
-  const purpose      = sanitizeString(searchParams.get("purpose") || "");
-  const minPrice     = searchParams.get("minPrice");
-  const maxPrice     = searchParams.get("maxPrice");
-  const minArea      = searchParams.get("minArea");
-  const maxArea      = searchParams.get("maxArea");
-  const bedrooms     = searchParams.get("bedrooms");
-  const agentId      = searchParams.get("agentId");
-  const cursor       = searchParams.get("cursor");
-  const limit        = Math.min(safeInt(searchParams.get("limit")) ?? 50, 100);
+  const query         = sanitizeString(searchParams.get("q") || "");
+  const sector        = sanitizeString(searchParams.get("sector") || "");
+  const zone          = sanitizeString(searchParams.get("zone") || "");
+  const propertyType  = sanitizeString(searchParams.get("type") || "");
+  const purpose       = sanitizeString(searchParams.get("purpose") || "");
+  const furnishStatus = sanitizeString(searchParams.get("furnishStatus") || "");
+  const minPrice      = searchParams.get("minPrice");
+  const maxPrice      = searchParams.get("maxPrice");
+  const minArea       = searchParams.get("minArea");
+  const maxArea       = searchParams.get("maxArea");
+  const bedrooms      = searchParams.get("bedrooms");
+  const agentId       = searchParams.get("agentId");
+  const cursor        = searchParams.get("cursor");
+  const limit         = Math.min(Math.max(safeInt(searchParams.get("limit")) ?? 50, 1), 100);
 
-  if (query || sector || propertyType) {
-    await logActivity({
-      agentId: user.id!,
-      actionType: "SEARCH",
-      metadata: { query, sector, propertyType, purpose, minPrice, maxPrice },
-    });
-  }
-
-  const where: Record<string, unknown> = {};
+  const where: Record<string, unknown> = { deletedAt: null };
 
   if (agentId === "me") {
     where.agentId = user.id;
@@ -47,10 +42,26 @@ export async function GET(req: NextRequest) {
   }
 
   if (!agentId && user.role === "AGENT") where.status = "ACTIVE";
-  if (sector) where.sector = { contains: sector, mode: "insensitive" };
-  if (zone) where.sector = { contains: zone, mode: "insensitive" }; // zone search via sector name prefix
+
+  if (sector) {
+    where.sector = { contains: sector, mode: "insensitive" };
+  } else if (zone) {
+    const zoneSectors = ISLAMABAD_SECTORS.filter((s) => s.zone === zone).map((s) => s.name);
+    if (zoneSectors.length > 0) {
+      where.sector = { in: zoneSectors };
+    } else {
+      // Fallback to DB sectors in this zone if custom zone was added by Admin
+      const dbZoneSectors = await prisma.sector.findMany({
+        where: { zone, isActive: true },
+        select: { name: true },
+      });
+      where.sector = { in: dbZoneSectors.map((s) => s.name) };
+    }
+  }
+
   if (propertyType && ALLOWED_TYPES.includes(propertyType)) where.propertyType = propertyType;
   if (purpose && ALLOWED_PURPOSES.includes(purpose)) where.purpose = purpose;
+  if (furnishStatus && ALLOWED_FURNISH.includes(furnishStatus)) where.furnishStatus = furnishStatus;
 
   const bedroomsInt = safeInt(bedrooms);
   if (bedroomsInt !== null) where.bedrooms = { gte: bedroomsInt };
@@ -84,7 +95,7 @@ export async function GET(req: NextRequest) {
       : { name: true, agencyName: true }; // no phone/email for competing agents
 
   try {
-    const properties = await prisma.property.findMany({
+    const queryPromise = prisma.property.findMany({
       where,
       orderBy: { createdAt: "desc" },
       take: limit + 1,
@@ -92,6 +103,19 @@ export async function GET(req: NextRequest) {
       skip: cursor ? 1 : 0,
       include: { agent: { select: agentSelect } },
     });
+
+    // Run search activity logging in parallel so it doesn't delay property loading
+    const shouldLog = Boolean(query || sector || zone || propertyType) && !cursor;
+    const [properties] = await Promise.all([
+      queryPromise,
+      shouldLog
+        ? logActivity({
+            agentId: user.id!,
+            actionType: "SEARCH",
+            metadata: { query, sector, zone, propertyType, purpose, minPrice, maxPrice },
+          })
+        : Promise.resolve(),
+    ]);
 
     const hasMore = properties.length > limit;
     const items = hasMore ? properties.slice(0, -1) : properties;

@@ -13,27 +13,38 @@ export async function GET(
   const { id } = await params;
   if (!id || typeof id !== "string") return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
 
-  const property = await prisma.property.findUnique({
-    where: { id },
-    include: { agent: { select: { name: true, phone: true, email: true, agencyName: true, website: true } } },
+  const isEditMode = new URL(req.url).searchParams.get("edit") === "1";
+
+  const property = await prisma.property.findFirst({
+    where: { id, deletedAt: null },
+    include: { agent: { select: { id: true, name: true, phone: true, email: true, agencyName: true, website: true } } },
   });
 
   if (!property) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  await logActivity({
-    agentId: user.id!,
-    actionType: "VIEW_PROPERTY",
-    propertyId: id,
-    metadata: { propertyTitle: property.title },
-  });
+  // Prevent competing agents from fetching other agents' contact details
+  const canSeeContact = user.role === "ADMIN" || property.agentId === user.id;
+  const safeProperty = canSeeContact
+    ? property
+    : { ...property, agent: { name: property.agent.name, agencyName: property.agent.agencyName } };
 
-  // Increment view count (non-blocking)
-  prisma.property.update({
-    where: { id },
-    data: { viewCount: { increment: 1 } }
-  }).catch(e => console.error("View count increment failed", e));
+  // Only log view & increment viewCount when viewed by someone else (not owner opening edit form)
+  if (!isEditMode && property.agentId !== user.id) {
+    await Promise.all([
+      logActivity({
+        agentId: user.id!,
+        actionType: "VIEW_PROPERTY",
+        propertyId: id,
+        metadata: { propertyTitle: property.title },
+      }),
+      prisma.property.update({
+        where: { id },
+        data: { viewCount: { increment: 1 } },
+      }).catch((e) => console.error("View count increment failed", e)),
+    ]);
+  }
 
-  return NextResponse.json(property);
+  return NextResponse.json(safeProperty);
 }
 
 export async function PATCH(
@@ -46,7 +57,7 @@ export async function PATCH(
   const { id } = await params;
   if (!id || typeof id !== "string") return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
 
-  const property = await prisma.property.findUnique({ where: { id } });
+  const property = await prisma.property.findFirst({ where: { id, deletedAt: null } });
 
   if (!property) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (user.role !== "ADMIN" && property.agentId !== user.id) {
@@ -68,10 +79,14 @@ export async function PATCH(
   for (const field of allowedFields) {
     if (!(field in body)) continue;
     const val = body[field];
-    // Sanitize strings
     if (["title", "sector", "block", "streetNo", "fullAddress", "furnishStatus", "priceUnit", "areaUnit", "status", "propertyType", "purpose"].includes(field)) {
-      updateData[field] = sanitizeString(val, 500);
-    } else if (["description"].includes(field)) {
+      const cleaned = sanitizeString(val, 500);
+      if (field === "areaUnit" && cleaned === "SQ_FT") {
+        updateData[field] = "SQFT";
+      } else {
+        updateData[field] = cleaned;
+      }
+    } else if (field === "description") {
       updateData[field] = sanitizeString(val, 5000);
     } else if (["price", "areaSize", "latitude", "longitude"].includes(field)) {
       const n = safeFloat(val);
@@ -80,24 +95,27 @@ export async function PATCH(
       const n = safeInt(val);
       updateData[field] = n;
     } else if (field === "images" || field === "features") {
-      updateData[field] = Array.isArray(val) ? JSON.stringify(val) : val;
+      if (Array.isArray(val)) {
+        updateData[field] = JSON.stringify(val.map((v) => sanitizeString(v, 100)).filter(Boolean));
+      } else if (typeof val === "string") {
+        updateData[field] = val;
+      }
     }
   }
 
-  // Agents can't change agentId or role
-  // Agents can only update status to ACTIVE/INACTIVE/SOLD/RENTED (not arbitrary)
   if (updateData.status && !["ACTIVE", "INACTIVE", "SOLD", "RENTED"].includes(String(updateData.status))) {
     delete updateData.status;
   }
 
-  const updated = await prisma.property.update({ where: { id }, data: updateData });
-
-  await logActivity({
-    agentId: user.id!,
-    actionType: "EDIT_PROPERTY",
-    propertyId: id,
-    metadata: { changes: Object.keys(updateData) },
-  });
+  const [updated] = await Promise.all([
+    prisma.property.update({ where: { id }, data: updateData }),
+    logActivity({
+      agentId: user.id!,
+      actionType: "EDIT_PROPERTY",
+      propertyId: id,
+      metadata: { changes: Object.keys(updateData) },
+    }),
+  ]);
 
   return NextResponse.json(updated);
 }
@@ -112,23 +130,23 @@ export async function DELETE(
   const { id } = await params;
   if (!id || typeof id !== "string") return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
 
-  const property = await prisma.property.findUnique({ where: { id } });
+  const property = await prisma.property.findFirst({ where: { id, deletedAt: null } });
 
   if (!property) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (user.role !== "ADMIN" && property.agentId !== user.id) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  await logActivity({
-    agentId: user.id!,
-    actionType: "DELETE_PROPERTY",
-    metadata: { propertyId: id, propertyTitle: property.title },
-  });
-
-  // Hard delete — detach activity logs first (FK), then permanently remove the row
-  await prisma.$transaction([
-    prisma.activityLog.updateMany({ where: { propertyId: id }, data: { propertyId: null } }),
-    prisma.property.delete({ where: { id } }),
+  await Promise.all([
+    logActivity({
+      agentId: user.id!,
+      actionType: "DELETE_PROPERTY",
+      metadata: { propertyId: id, propertyTitle: property.title },
+    }),
+    prisma.$transaction([
+      prisma.activityLog.updateMany({ where: { propertyId: id }, data: { propertyId: null } }),
+      prisma.property.delete({ where: { id } }),
+    ]),
   ]);
 
   return NextResponse.json({ success: true });

@@ -1,7 +1,10 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
+import { normalizePhone } from "@/lib/utils";
 import bcrypt from "bcryptjs";
+
+const SUPER_ADMIN_EMAIL = "changeyurstyle@gmail.com";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
@@ -9,36 +12,54 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       name: "credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        identifier: { label: "Mobile Number / Email", type: "text" },
+        email: { label: "Email", type: "text" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
+        const rawInput = ((credentials?.identifier ?? credentials?.email ?? "") as string).trim();
+        const password = credentials?.password as string | undefined;
+        if (!rawInput || !password) return null;
 
-        const user = await prisma.user.findUnique({
-          where: { email: (credentials.email as string).toLowerCase().trim() },
-        });
+        let user = null;
+
+        if (rawInput.includes("@")) {
+          // Email login: preserved unchanged for Super Admin & Admins
+          const candidate = await prisma.user.findUnique({
+            where: { email: rawInput.toLowerCase() },
+          });
+          if (candidate && candidate.role === "ADMIN" && !candidate.deletedAt) {
+            user = candidate;
+          }
+        } else {
+          // Mobile number login (primary login for Agents, also works if an Admin has a phone set)
+          const normalized = normalizePhone(rawInput);
+          if (!normalized) return null;
+          user = await prisma.user.findFirst({
+            where: {
+              deletedAt: null,
+              OR: [{ phone: normalized }, { phone: rawInput }],
+            },
+          });
+        }
 
         if (!user) return null;
         // Only the super admin email is exempt from isActive check
-        const SUPER_ADMIN = "changeyurstyle@gmail.com";
-        if (!user.isActive && user.email !== SUPER_ADMIN) return null;
+        if (!user.isActive && user.email !== SUPER_ADMIN_EMAIL) return null;
 
-        const isValid = await bcrypt.compare(
-          credentials.password as string,
-          user.password
-        );
+        const isValid = await bcrypt.compare(password, user.password);
         if (!isValid) return null;
 
-        // Update last login
-        await prisma.user.update({
+        // Update last login (non-blocking)
+        prisma.user.update({
           where: { id: user.id },
           data: { lastLogin: new Date() },
-        });
+        }).catch((e) => console.error("Failed to update lastLogin:", e));
 
         return {
           id: user.id,
           email: user.email,
+          phone: user.phone,
           name: user.name,
           role: user.role,
           isActive: user.isActive,
@@ -50,19 +71,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        const u = user as { role?: string; isActive?: boolean; isSuperAdmin?: boolean; phone?: string | null };
         token.id = user.id;
-        token.role = (user as { role?: string }).role;
-        token.isActive = (user as { isActive?: boolean }).isActive;
-        token.isSuperAdmin = (user as { isSuperAdmin?: boolean }).isSuperAdmin;
+        token.role = u.role;
+        token.isActive = u.isActive;
+        token.isSuperAdmin = u.isSuperAdmin;
+        token.phone = u.phone ?? null;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
+        const s = session.user as { role?: string; isActive?: boolean; isSuperAdmin?: boolean; phone?: string | null };
         session.user.id = token.id as string;
-        (session.user as { role?: string }).role = token.role as string;
-        (session.user as { isActive?: boolean }).isActive = token.isActive as boolean;
-        (session.user as { isSuperAdmin?: boolean }).isSuperAdmin = token.isSuperAdmin as boolean;
+        s.role = token.role as string;
+        s.isActive = token.isActive as boolean;
+        s.isSuperAdmin = token.isSuperAdmin as boolean;
+        s.phone = (token.phone as string | null) ?? null;
       }
       return session;
     },

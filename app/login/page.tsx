@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -16,13 +16,13 @@ export default function LoginPage() {
     setError("");
 
     const result = await signIn("credentials", {
-      email,
+      identifier: identifier.trim(),
       password,
       redirect: false,
     });
 
     if (result?.error) {
-      setError("Email ya password galat hai. Dobara koshish karein.");
+      setError("Mobile number ya password galat hai. Dobara koshish karein.");
       setLoading(false);
       return;
     }
@@ -30,6 +30,7 @@ export default function LoginPage() {
     // Fetch session to know role
     const res = await fetch("/api/auth/session");
     const session = await res.json();
+    router.refresh();
     if (session?.user?.role === "ADMIN") {
       router.push("/admin");
     } else {
@@ -121,15 +122,19 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: "1rem" }}>
-              <label className="label">Email Address</label>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                <label className="label" htmlFor="login-identifier">Mobile Number</label>
+                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>Admin: Email</span>
+              </div>
               <input
-                type="email"
+                type="text"
+                autoComplete="username"
                 className="input-field"
-                placeholder="agent@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                placeholder="0300-1234567"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 required
-                id="login-email"
+                id="login-identifier"
               />
             </div>
 
@@ -192,7 +197,7 @@ export default function LoginPage() {
           fontSize: "0.75rem",
           marginTop: "1.5rem",
         }}>
-          © 2024 Islamabad Property Hub. All rights reserved.
+          © 2026 Islamabad Property Hub. All rights reserved.
         </p>
       </div>
     </div>

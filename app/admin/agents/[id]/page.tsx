@@ -1,14 +1,19 @@
 export const dynamic = 'force-dynamic';
+import { auth } from "@/auth";
+import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
 import { getPropertyTypeLabel } from "@/lib/utils";
 
 export default async function AgentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  if (!session?.user?.id || role !== "ADMIN") redirect("/login");
+
   const { id } = await params;
   const agent = await prisma.user.findUnique({
     where: { id },
     include: {
-      properties: { orderBy: { createdAt: "desc" }, take: 10 },
+      properties: { where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 10 },
       activityLogs: { orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
@@ -26,7 +31,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ id
       <div className="page-header">
         <div>
           <h1 className="page-title">{agent.name}</h1>
-          <p className="page-subtitle">{agent.agencyName || "Independent Agent"} • {agent.email}</p>
+          <p className="page-subtitle">{agent.agencyName || "Independent Agent"} • {agent.phone || agent.email || "No contact"}</p>
         </div>
         <span className={`badge ${agent.isActive ? "badge-active" : "badge-inactive"}`}>
           {agent.isActive ? "Active" : "Inactive"}
@@ -39,8 +44,8 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ id
           <div className="form-section-title">👤 Agent Profile</div>
           <div className="form-grid">
             {[
-              { label: "Phone", value: agent.phone || "Not set" },
-              { label: "Email", value: agent.email },
+              { label: "Mobile Number", value: agent.phone || "Not set" },
+              { label: "Email", value: agent.email || "Not set" },
               { label: "Agency", value: agent.agencyName || "Not set" },
               { label: "Website", value: agent.website || "Not set" },
               { label: "Joined", value: new Date(agent.createdAt).toLocaleDateString("en-PK") },

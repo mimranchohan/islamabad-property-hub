@@ -6,23 +6,24 @@ import Link from "next/link";
 
 export default async function AdminDashboard() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  if (!session?.user?.id || role !== "ADMIN") redirect("/login");
 
-  const [totalAgents, activeAgents, totalProperties, recentActivity] = await Promise.all([
-    prisma.user.count({ where: { role: "AGENT" } }),
-    prisma.user.count({ where: { role: "AGENT", isActive: true } }),
-    prisma.property.count(),
+  const [totalAgents, activeAgents, totalProperties, recentActivity, propertiesByStatus] = await Promise.all([
+    prisma.user.count({ where: { role: "AGENT", deletedAt: null } }),
+    prisma.user.count({ where: { role: "AGENT", isActive: true, deletedAt: null } }),
+    prisma.property.count({ where: { deletedAt: null } }),
     prisma.activityLog.findMany({
       take: 8,
       orderBy: { createdAt: "desc" },
       include: { agent: { select: { name: true } } },
     }),
+    prisma.property.groupBy({
+      by: ["status"],
+      where: { deletedAt: null },
+      _count: { status: true },
+    }),
   ]);
-
-  const propertiesByStatus = await prisma.property.groupBy({
-    by: ["status"],
-    _count: { status: true },
-  });
 
   const statusMap = propertiesByStatus.reduce((acc, s) => {
     acc[s.status] = s._count.status;

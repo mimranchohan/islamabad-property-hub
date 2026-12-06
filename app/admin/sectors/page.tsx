@@ -27,14 +27,24 @@ export default function SectorsPage() {
   const [success, setSuccess] = useState("");
 
   const fetchSectors = useCallback(async () => {
-    setLoading(true);
     const res = await fetch("/api/sectors");
     const data = await res.json();
     setSectors(Array.isArray(data) ? data : []);
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchSectors(); }, [fetchSectors]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/sectors")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        setSectors(Array.isArray(data) ? data : []);
+      })
+      .catch(() => { if (active) setSectors([]); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function handleSeedFromStatic() {
     setSeeding(true);
@@ -248,7 +258,7 @@ export default function SectorsPage() {
                 <div className="empty-state-icon">📍</div>
                 <p>Koi sector nahi mila</p>
                 <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "1rem" }}>
-                  "Load Default Sectors" click karein ya manually add karein
+                  &ldquo;Load Default Sectors&rdquo; click karein ya manually add karein
                 </p>
               </div>
             ) : (

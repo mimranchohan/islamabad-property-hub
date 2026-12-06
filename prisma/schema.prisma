@@ -11,11 +11,11 @@ datasource db {
 
 model User {
   id           String   @id @default(cuid())
-  email        String   @unique
+  email        String?  @unique
   password     String
   role         String   @default("AGENT") // SUPER_ADMIN | ADMIN | AGENT
   name         String
-  phone        String?
+  phone        String?  @unique
   website      String?
   agencyName   String?
   isActive     Boolean  @default(false)
@@ -30,6 +30,7 @@ model User {
 
   @@index([role])
   @@index([isActive])
+  @@index([deletedAt])
 }
 
 model Property {
@@ -74,6 +75,9 @@ model Property {
   @@index([status])
   @@index([sector])
   @@index([agentId, status])
+  @@index([status, createdAt])
+  @@index([status, sector, createdAt])
+  @@index([deletedAt])
   @@index([createdAt])
 }
 

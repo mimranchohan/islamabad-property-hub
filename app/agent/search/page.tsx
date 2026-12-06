@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { ISLAMABAD_SECTORS, PROPERTY_TYPES, SECTOR_ZONES } from "@/lib/sectors-data";
 import { getPropertyTypeLabel, formatPrice, formatArea } from "@/lib/utils";
 
@@ -18,17 +18,21 @@ interface Property {
   status: string;
   fullAddress: string;
   features: string | null;
-  agent: { name: string; phone: string | null; email: string; agencyName: string | null; website: string | null };
+  agent: { name: string; phone?: string | null; email?: string | null; agencyName?: string | null; website?: string | null };
 }
+
+const EMPTY_FILTERS = {
+  q: "", sector: "", zone: "", type: "", purpose: "",
+  minPrice: "", maxPrice: "", minArea: "", maxArea: "", bedrooms: "",
+};
+
+type Filters = typeof EMPTY_FILTERS;
 
 export default function SearchPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
-  const [filters, setFilters] = useState({
-    q: "", sector: "", zone: "", type: "", purpose: "",
-    minPrice: "", maxPrice: "", minArea: "", maxArea: "", bedrooms: "",
-  });
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [searched, setSearched] = useState(false);
 
   const filteredSectors = filters.zone
@@ -41,12 +45,12 @@ export default function SearchPage() {
 
   const [searchError, setSearchError] = useState("");
 
-  const search = useCallback(async () => {
+  const search = useCallback(async (targetFilters: Filters = filters) => {
     setLoading(true);
     setSearched(true);
     setSearchError("");
     const params = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v); });
+    Object.entries(targetFilters).forEach(([k, v]) => { if (v) params.set(k, v); });
     params.set("limit", "50");
     try {
       const res = await fetch(`/api/properties?${params.toString()}`);
@@ -63,15 +67,14 @@ export default function SearchPage() {
 
   function shareOnWhatsApp(p: Property) {
     const msg = encodeURIComponent(
-      `🏠 *${p.title}*\n📍 ${p.sector}\n💰 ${formatPrice(p.price, p.priceUnit)}\n📐 ${formatArea(p.areaSize, p.areaUnit)}${p.bedrooms ? `\n🛏 ${p.bedrooms} Beds` : ""}\n📞 ${p.agent.phone || p.agent.email}\n\n_Islamabad Property Hub_`
+      `🏠 *${p.title}*\n📍 ${p.sector}\n💰 ${formatPrice(p.price, p.priceUnit)}\n📐 ${formatArea(p.areaSize, p.areaUnit)}${p.bedrooms ? `\n🛏 ${p.bedrooms} Beds` : ""}\n\n_Islamabad Property Hub_`
     );
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   }
 
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    search();
+    void search(filters);
   }
 
   return (
@@ -176,8 +179,13 @@ export default function SearchPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
             {ISLAMABAD_SECTORS.slice(0, 20).map((s) => (
               <button
+                type="button"
                 key={s.id}
-                onClick={() => { setFilters((prev) => ({ ...prev, sector: s.name })); }}
+                onClick={() => {
+                  const next = { ...filters, sector: filters.sector === s.name ? "" : s.name, zone: "" };
+                  setFilters(next);
+                  void search(next);
+                }}
                 style={{
                   padding: "0.3rem 0.75rem",
                   borderRadius: "16px",
@@ -234,19 +242,29 @@ export default function SearchPage() {
                         {formatPrice(p.price, p.priceUnit)}
                       </div>
                       <div style={{ color: "#8899aa", fontSize: "0.8rem", marginBottom: "0.75rem" }}>
-                        📍 {p.sector} • {formatArea(p.areaSize, p.areaUnit)}
+                        📍 {p.sector} • {getPropertyTypeLabel(p.propertyType)} • {formatArea(p.areaSize, p.areaUnit)}
                         {p.bedrooms ? ` • ${p.bedrooms} Beds` : ""}
                       </div>
-                      <div style={{ fontSize: "0.8rem", color: "#8899aa" }}>
-                        <span style={{ fontWeight: 500, color: "#f0f4f8" }}>{p.agent.name}</span>
-                        {p.agent.agencyName && ` • ${p.agent.agencyName}`}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", color: "#8899aa" }}>
+                        <div>
+                          <span style={{ fontWeight: 500, color: "#f0f4f8" }}>{p.agent.name}</span>
+                          {p.agent.agencyName && ` • ${p.agent.agencyName}`}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); shareOnWhatsApp(p); }}
+                          style={{ padding: "0.25rem 0.5rem", background: "rgba(37,211,102,0.12)", color: "#25d366", border: "1px solid rgba(37,211,102,0.25)", borderRadius: "6px", cursor: "pointer", fontSize: "0.75rem" }}
+                          title="Share on WhatsApp"
+                        >
+                          📲
+                        </button>
                       </div>
                       {selectedProperty?.id === p.id && (
                         <div style={{ marginTop: "0.75rem", padding: "0.75rem", background: "rgba(255,255,255,0.04)", borderRadius: "8px", fontSize: "0.8rem" }}>
-                          <div style={{ fontWeight: 600, marginBottom: "0.5rem", color: "#c8a750" }}>Contact Details</div>
-                          {p.agent.phone && <div>📞 {p.agent.phone}</div>}
-                          <div>📧 {p.agent.email}</div>
-                          {p.agent.website && <div>🌐 <a href={p.agent.website} target="_blank" style={{ color: "#818cf8" }}>Website</a></div>}
+                          <div style={{ fontWeight: 600, marginBottom: "0.5rem", color: "#c8a750" }}>Details</div>
+                          {p.agent.phone && <div>📱 {p.agent.phone}</div>}
+                          {p.agent.email && <div>📧 {p.agent.email}</div>}
+                          {p.agent.website && <div>🌐 <a href={p.agent.website} target="_blank" rel="noreferrer" style={{ color: "#818cf8" }}>Website</a></div>}
                           <div style={{ marginTop: "0.5rem", color: "#8899aa" }}>📍 {p.fullAddress}</div>
                           {p.bedrooms && <div>🛏 {p.bedrooms} Beds • 🚿 {p.bathrooms} Baths</div>}
                           {p.features && (

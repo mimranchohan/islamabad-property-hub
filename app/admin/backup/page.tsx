@@ -39,7 +39,6 @@ export default function BackupPage() {
   const [autoEnabled, setAutoEnabled] = useState(true);
 
   const fetchBackups = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await fetch("/api/admin/backup");
       const text = await res.text();
@@ -52,7 +51,19 @@ export default function BackupPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchBackups(); }, [fetchBackups]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/backup")
+      .then((res) => res.text())
+      .then((text) => {
+        if (!active) return;
+        const data = text ? JSON.parse(text) : [];
+        setBackups(Array.isArray(data) ? data : []);
+      })
+      .catch(() => { if (active) setBackups([]); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   // Auto backup check every 24h (sets interval on mount)
   useEffect(() => {

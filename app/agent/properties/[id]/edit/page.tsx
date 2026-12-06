@@ -27,8 +27,11 @@ export default function EditPropertyPage() {
 
   // Load existing property data
   useEffect(() => {
-    fetch(`/api/properties/${id}`)
-      .then((r) => r.json())
+    fetch(`/api/properties/${id}?edit=1`)
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      })
       .then((data) => {
         if (data.error) { setError("Property not found"); setFetching(false); return; }
         setForm({
@@ -39,7 +42,7 @@ export default function EditPropertyPage() {
           price: String(data.price || ""),
           priceUnit: data.priceUnit || "LAKH",
           areaSize: String(data.areaSize || ""),
-          areaUnit: data.areaUnit || "MARLA",
+          areaUnit: data.areaUnit === "SQ_FT" ? "SQFT" : (data.areaUnit || "MARLA"),
           bedrooms: data.bedrooms != null ? String(data.bedrooms) : "",
           bathrooms: data.bathrooms != null ? String(data.bathrooms) : "",
           floors: data.floors != null ? String(data.floors) : "",
@@ -92,7 +95,7 @@ export default function EditPropertyPage() {
         bathrooms: form.bathrooms ? parseInt(form.bathrooms) : null,
         floors: form.floors ? parseInt(form.floors) : null,
         kitchens: form.kitchens ? parseInt(form.kitchens) : null,
-        features: JSON.stringify(selectedFeatures),
+        features: selectedFeatures,
       }),
     });
 
@@ -204,7 +207,7 @@ export default function EditPropertyPage() {
                 <select name="areaUnit" className="input-field" value={form.areaUnit} onChange={handleChange}>
                   <option value="MARLA">Marla</option>
                   <option value="KANAL">Kanal</option>
-                  <option value="SQ_FT">Sq. Ft</option>
+                  <option value="SQFT">Sq. Ft</option>
                 </select>
               </div>
               <div>

@@ -1,4 +1,6 @@
 export const dynamic = 'force-dynamic';
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 const actionColors: Record<string, string> = {
@@ -8,11 +10,15 @@ const actionColors: Record<string, string> = {
 };
 
 export default async function ActivityPage() {
+  const session = await auth();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  if (!session?.user?.id || role !== "ADMIN") redirect("/login");
+
   const logs = await prisma.activityLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
     include: {
-      agent: { select: { name: true, email: true } },
+      agent: { select: { name: true, email: true, phone: true } },
       property: { select: { title: true } },
     },
   });
@@ -66,7 +72,7 @@ export default async function ActivityPage() {
                       </td>
                       <td>
                         <div style={{ fontWeight: 600, fontSize: "0.875rem" }}>{log.agent.name}</div>
-                        <div style={{ fontSize: "0.72rem", color: "#8899aa" }}>{log.agent.email}</div>
+                        <div style={{ fontSize: "0.72rem", color: "#8899aa" }}>{log.agent.phone || log.agent.email || "-"}</div>
                       </td>
                       <td>
                         <span style={{

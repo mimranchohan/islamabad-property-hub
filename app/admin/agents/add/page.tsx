@@ -60,12 +60,12 @@ export default function AddAgentPage() {
                   <input name="name" className="input-field" placeholder="Muhammad Ali" value={form.name} onChange={handleChange} required />
                 </div>
                 <div>
-                  <label className="label">Email Address *</label>
-                  <input name="email" type="email" className="input-field" placeholder="agent@email.com" value={form.email} onChange={handleChange} required />
+                  <label className="label">Mobile Number *</label>
+                  <input name="phone" type="tel" className="input-field" placeholder="0300-1234567" value={form.phone} onChange={handleChange} required />
                 </div>
                 <div>
-                  <label className="label">Phone Number</label>
-                  <input name="phone" className="input-field" placeholder="0300-1234567" value={form.phone} onChange={handleChange} />
+                  <label className="label">Email Address (Optional)</label>
+                  <input name="email" type="email" className="input-field" placeholder="agent@email.com" value={form.email} onChange={handleChange} />
                 </div>
                 <div>
                   <label className="label">Agency / Company Name</label>
@@ -82,9 +82,9 @@ export default function AddAgentPage() {
               <div className="form-section-title">🔑 Login Credentials</div>
               <div>
                 <label className="label">Password *</label>
-                <input name="password" type="password" className="input-field" placeholder="Set a strong password" value={form.password} onChange={handleChange} required minLength={6} />
+                <input name="password" type="password" className="input-field" placeholder="Min 8 characters" value={form.password} onChange={handleChange} required minLength={8} />
                 <p style={{ color: "#8899aa", fontSize: "0.75rem", marginTop: "0.5rem" }}>
-                  Share this password securely with the agent. They can use it to login at the agent portal.
+                  Agent apne mobile number aur is password se portal par login kar sakta hai.
                 </p>
               </div>
               <div style={{

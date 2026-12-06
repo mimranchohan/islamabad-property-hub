@@ -1,11 +1,32 @@
 export const dynamic = 'force-dynamic';
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getPropertyTypeLabel, formatPrice, formatArea } from "@/lib/utils";
 
 export default async function AdminPropertiesPage() {
+  const session = await auth();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  if (!session?.user?.id || role !== "ADMIN") redirect("/login");
+
   const properties = await prisma.property.findMany({
+    where: { deletedAt: null },
     orderBy: { createdAt: "desc" },
-    include: { agent: { select: { name: true, agencyName: true } } },
+    take: 200,
+    select: {
+      id: true,
+      title: true,
+      purpose: true,
+      propertyType: true,
+      price: true,
+      priceUnit: true,
+      areaSize: true,
+      areaUnit: true,
+      sector: true,
+      status: true,
+      createdAt: true,
+      agent: { select: { name: true, agencyName: true } },
+    },
   });
 
   return (

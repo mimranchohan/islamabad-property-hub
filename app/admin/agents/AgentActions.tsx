@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type Agent = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   agencyName: string | null;
   website: string | null;
@@ -45,7 +46,7 @@ export default function AgentActions({ agent }: { agent: Agent }) {
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: agent.name,
-    email: agent.email,
+    email: agent.email || "",
     phone: agent.phone || "",
     agencyName: agent.agencyName || "",
     website: agent.website || "",
@@ -96,7 +97,7 @@ export default function AgentActions({ agent }: { agent: Agent }) {
   return (
     <>
       <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-        <a href={`/admin/agents/${agent.id}`} style={btn("#818cf8", "rgba(99,102,241,0.15)")}>View</a>
+        <Link href={`/admin/agents/${agent.id}`} style={btn("#818cf8", "rgba(99,102,241,0.15)")}>View</Link>
         <button onClick={() => { setError(""); setEditing(true); }} style={btn("#c8a750", "rgba(200,167,80,0.15)")}>Edit</button>
         <button onClick={remove} disabled={loading} style={btn("#ef4444", "rgba(239,68,68,0.15)")}>Remove</button>
       </div>
@@ -108,16 +109,16 @@ export default function AgentActions({ agent }: { agent: Agent }) {
             {error && <div style={{ color: "#ef4444", fontSize: "0.85rem", marginBottom: "0.75rem" }}>{error}</div>}
 
             <div style={{ marginBottom: "0.75rem" }}>
-              <div style={labelStyle}>Name</div>
+              <div style={labelStyle}>Name *</div>
               <input style={inputStyle} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div style={{ marginBottom: "0.75rem" }}>
-              <div style={labelStyle}>Email</div>
-              <input style={inputStyle} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <div style={labelStyle}>Mobile Number *</div>
+              <input style={inputStyle} type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0300-1234567" />
             </div>
             <div style={{ marginBottom: "0.75rem" }}>
-              <div style={labelStyle}>Phone</div>
-              <input style={inputStyle} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <div style={labelStyle}>Email (Optional)</div>
+              <input style={inputStyle} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="agent@email.com" />
             </div>
             <div style={{ marginBottom: "0.75rem" }}>
               <div style={labelStyle}>Agency</div>

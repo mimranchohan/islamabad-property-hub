@@ -17,8 +17,6 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
   const { data: session } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  useEffect(() => { setSidebarOpen(false); }, [pathname]);
-
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setSidebarOpen(false); };
     window.addEventListener("keydown", handler);
@@ -35,6 +33,7 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
   const currentPage = navLinks.find(l => l.href === pathname)?.label
     || (pathname.includes("/add") ? "Add Property"
       : pathname.includes("/edit") ? "Edit Property" : "Agent Portal");
+  const sessionUser = session?.user as { name?: string; email?: string | null; phone?: string | null } | undefined;
 
   return (
     <div style={{ display: "flex", width: "100vw", minHeight: "100vh" }}>
@@ -97,6 +96,7 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={() => setSidebarOpen(false)}
                 className={`nav-link ${pathname === link.href ? "active" : ""}`}
                 style={pathname === link.href ? { color: "#818cf8", background: "rgba(99,102,241,0.12)" } : {}}
               >
@@ -116,10 +116,10 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
             }}>
               <div style={{ fontSize: "0.7rem", color: "#8899aa" }}>Logged in as</div>
               <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#818cf8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {session?.user?.name}
+                {sessionUser?.name}
               </div>
               <div style={{ fontSize: "0.72rem", color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {session?.user?.email}
+                {sessionUser?.phone || sessionUser?.email || ""}
               </div>
             </div>
             <button

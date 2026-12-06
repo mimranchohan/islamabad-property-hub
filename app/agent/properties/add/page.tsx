@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ISLAMABAD_SECTORS, PROPERTY_TYPES, PROPERTY_FEATURES, SECTOR_ZONES } from "@/lib/sectors-data";
 
@@ -9,6 +9,16 @@ export default function AddPropertyPage() {
   const [error, setError] = useState("");
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [selectedZone, setSelectedZone] = useState("");
+  const [sectors, setSectors] = useState<{ id: string; name: string; zone: string }[]>(ISLAMABAD_SECTORS);
+
+  useEffect(() => {
+    fetch("/api/sectors/public")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setSectors(data);
+      })
+      .catch(() => {});
+  }, []);
 
   const [form, setForm] = useState({
     title: "", description: "",
@@ -30,9 +40,10 @@ export default function AddPropertyPage() {
     );
   }
 
+  const zones = Array.from(new Set([...SECTOR_ZONES, ...sectors.map((s) => s.zone)]));
   const filteredSectors = selectedZone
-    ? ISLAMABAD_SECTORS.filter((s) => s.zone === selectedZone)
-    : ISLAMABAD_SECTORS;
+    ? sectors.filter((s) => s.zone === selectedZone)
+    : sectors;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -162,7 +173,7 @@ export default function AddPropertyPage() {
                   <label className="label">Zone / Area</label>
                   <select className="input-field" value={selectedZone} onChange={(e) => setSelectedZone(e.target.value)}>
                     <option value="">All Islamabad</option>
-                    {SECTOR_ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
+                    {zones.map((z) => <option key={z} value={z}>{z}</option>)}
                   </select>
                 </div>
                 <div>
