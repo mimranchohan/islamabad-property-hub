@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ArrowUpRight, Check, Copy, Lock, MapPin, Phone } from "lucide-react";
 import { ISLAMABAD_SECTORS, PROPERTY_TYPES, SECTOR_ZONES } from "@/lib/sectors-data";
 
 interface SectorItem {
@@ -14,11 +15,11 @@ const WHATSAPP_NUMBER = "923455300394";
 const DISPLAY_PHONE = "+92-345-5300394";
 
 const PURPOSES = [
-  { value: "BUY", label: "Buy Property", sub: "Kharidna hai", icon: "🏡" },
-  { value: "RENT", label: "Rent Property", sub: "Kiraye par chahiye", icon: "🔑" },
-  { value: "SELL", label: "Sell My Property", sub: "Sale karni hai", icon: "💰" },
-  { value: "RENT_OUT", label: "Rent Out", sub: "Kiraye par deni hai", icon: "🏢" },
-  { value: "INVEST", label: "Investment", sub: "Advisory / Files", icon: "📈" },
+  { value: "BUY", label: "Buy Property", sub: "Acquire an asset" },
+  { value: "RENT", label: "Rent Property", sub: "Residential / Commercial lease" },
+  { value: "SELL", label: "Sell Property", sub: "List an asset for sale" },
+  { value: "RENT_OUT", label: "Lease Out", sub: "Offer property for rent" },
+  { value: "INVEST", label: "Investment", sub: "Portfolio consultation" },
 ];
 
 const QUICK_FEATURES = [
@@ -29,7 +30,7 @@ const QUICK_FEATURES = [
   "CDA Transfer",
   "Possession Ready",
   "Gated Community",
-  "Near Markaz / Mosque",
+  "Near Markaz",
 ];
 
 const FEATURED_SECTORS = [
@@ -37,6 +38,28 @@ const FEATURED_SECTORS = [
   "E-7", "E-11", "G-11", "D-12", "B-17",
   "Blue Area", "DHA Phase 2", "Bahria Phase 7", "Gulberg Islamabad",
 ];
+
+const inputLuxuryStyle: React.CSSProperties = {
+  width: "100%",
+  background: "#080c14",
+  border: "1px solid rgba(255, 255, 255, 0.1)",
+  borderRadius: "8px",
+  padding: "0.75rem 0.95rem",
+  color: "#f4f6f9",
+  fontSize: "0.9rem",
+  outline: "none",
+  transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+};
+
+const labelLuxuryStyle: React.CSSProperties = {
+  display: "block",
+  color: "#94a3b8",
+  fontSize: "0.72rem",
+  fontWeight: 600,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  marginBottom: "0.45rem",
+};
 
 export default function FrontPageClient() {
   const [sectors, setSectors] = useState<SectorItem[]>(ISLAMABAD_SECTORS);
@@ -56,7 +79,7 @@ export default function FrontPageClient() {
     condition: "",
     price: "",
     priceUnit: "CRORE",
-    timeline: "Immediate / Urgent",
+    timeline: "Immediate",
     details: "",
   });
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -122,28 +145,28 @@ export default function FrontPageClient() {
       PROPERTY_TYPES.find((t) => t.value === form.propertyType)?.label || form.propertyType;
 
     const lines = [
-      `*DIRECT DEAL REAL ESTATE — NEW INQUIRY*`,
-      `━━━━━━━━━━━━━━━━━━━━`,
-      `*Purpose:* ${purposeObj?.label || form.purpose} (${purposeObj?.sub || ""})`,
+      `*DIRECT DEAL REAL ESTATE — CLIENT INQUIRY*`,
+      `────────────────────────`,
+      `*Purpose:* ${purposeObj?.label || form.purpose}`,
       `*Client Name:* ${form.clientName.trim()}`,
-      `*Client Phone:* ${form.clientPhone.trim()}`,
+      `*Phone / WhatsApp:* ${form.clientPhone.trim()}`,
       form.clientEmail.trim() ? `*Email:* ${form.clientEmail.trim()}` : null,
       ``,
       `*Location (Islamabad):*`,
-      `• Sector / Society: ${chosenSector}${form.zone ? ` (${form.zone})` : ""}`,
-      form.blockStreet.trim() ? `• Block / Phase / Street: ${form.blockStreet.trim()}` : null,
+      `Sector / Society: ${chosenSector}${form.zone ? ` (${form.zone})` : ""}`,
+      form.blockStreet.trim() ? `Block / Phase / Street: ${form.blockStreet.trim()}` : null,
       ``,
-      `*Property Details:*`,
-      `• Type: ${typeLabel}`,
-      `• Size: ${form.areaSize} ${form.areaUnit}`,
-      form.bedrooms ? `• Bedrooms: ${form.bedrooms}` : null,
-      form.condition ? `• Condition / Furnish: ${form.condition}` : null,
-      `• ${isSeller ? "Asking Demand" : "Budget"}: ${form.price} ${form.priceUnit}`,
-      `• Timeline: ${form.timeline}`,
-      selectedTags.length > 0 ? `• Preferences: ${selectedTags.join(", ")}` : null,
+      `*Property Mandate:*`,
+      `Type: ${typeLabel}`,
+      `Area Size: ${form.areaSize} ${form.areaUnit}`,
+      form.bedrooms ? `Bedrooms: ${form.bedrooms}` : null,
+      form.condition ? `Condition: ${form.condition}` : null,
+      `${isSeller ? "Asking Demand" : "Budget"}: ${form.price} ${form.priceUnit}`,
+      `Timeline: ${form.timeline}`,
+      selectedTags.length > 0 ? `Preferences: ${selectedTags.join(", ")}` : null,
       form.details.trim() ? `\n*Additional Notes:*\n${form.details.trim()}` : null,
       ``,
-      `_Sent via Direct Deal Real Estate Website_`,
+      `_Direct Deal Real Estate — Islamabad_`,
     ].filter((l) => l !== null);
 
     return lines.join("\n");
@@ -166,139 +189,149 @@ export default function FrontPageClient() {
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
     } catch {
-      // ignore clipboard restrictions
+      // ignore clipboard errors
     }
   }
 
   return (
     <div style={{
       minHeight: "100vh",
-      background: "linear-gradient(180deg, #070b14 0%, #0b1322 45%, #080d18 100%)",
-      color: "#f0f4f8",
-      position: "relative",
+      backgroundColor: "#070a10",
+      color: "#f4f6f9",
       overflowX: "hidden",
     }}>
-      {/* Ambient luxury gold & navy glows */}
-      <div style={{
-        position: "fixed", top: "-180px", right: "-140px",
-        width: "560px", height: "560px", borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(200,167,80,0.12) 0%, transparent 70%)",
-        pointerEvents: "none", zIndex: 0,
-      }} />
-      <div style={{
-        position: "fixed", bottom: "-200px", left: "-150px",
-        width: "520px", height: "520px", borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(26,58,92,0.35) 0%, transparent 70%)",
-        pointerEvents: "none", zIndex: 0,
-      }} />
-
-      {/* ─── TOP HEADER ───────────────────────────────────────────── */}
+      {/* ─── HEADER ──────────────────────────────────────────────── */}
       <header style={{
-        position: "sticky", top: 0, zIndex: 50,
-        background: "rgba(8, 13, 24, 0.85)",
-        backdropFilter: "blur(14px)",
-        borderBottom: "1px solid rgba(200, 167, 80, 0.2)",
+        position: "sticky",
+        top: 0,
+        zIndex: 50,
+        background: "rgba(7, 10, 16, 0.88)",
+        backdropFilter: "blur(16px)",
+        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
       }}>
         <div style={{
-          maxWidth: "1200px", margin: "0 auto",
-          padding: "0.75rem 1.25rem",
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          gap: "1rem", flexWrap: "wrap",
+          maxWidth: "1180px",
+          margin: "0 auto",
+          padding: "0.85rem 1.5rem",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+          flexWrap: "wrap",
         }}>
-          {/* Brand Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "0.75rem", textDecoration: "none" }}>
+          {/* Brand Lockup */}
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "0.9rem", textDecoration: "none" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="Direct Deal Real Estate"
-              style={{ height: "52px", width: "auto", objectFit: "contain" }}
+              style={{ height: "46px", width: "auto", objectFit: "contain" }}
             />
+            <div style={{ width: "1px", height: "28px", background: "rgba(255, 255, 255, 0.12)" }} />
             <div>
-              <div style={{ fontWeight: 800, fontSize: "1.02rem", color: "#f0f4f8", letterSpacing: "0.2px" }}>
-                Direct Deal <span style={{ color: "#c8a750" }}>Real Estate</span>
+              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f4f6f9", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                Direct Deal
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#8899aa", letterSpacing: "0.8px", textTransform: "uppercase" }}>
-                Islamabad Property Hub
+              <div style={{ fontSize: "0.68rem", color: "#c9a962", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+                Islamabad
               </div>
             </div>
           </Link>
 
-          {/* Right side navigation + Real Estate Agents Login */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.9rem", flexWrap: "wrap" }}>
-            <a href="#requirement-form" style={{ color: "#cbd5e1", fontSize: "0.86rem", textDecoration: "none", fontWeight: 500 }}>
-              Submit Requirement
+          {/* Navigation & Agent Login */}
+          <nav style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap" }}>
+            <a href="#requirement-form" style={{ color: "#94a3b8", fontSize: "0.85rem", textDecoration: "none", fontWeight: 500 }}>
+              Submit Inquiry
             </a>
-            <a href="#sectors" style={{ color: "#cbd5e1", fontSize: "0.86rem", textDecoration: "none", fontWeight: 500 }}>
+            <a href="#sectors" style={{ color: "#94a3b8", fontSize: "0.85rem", textDecoration: "none", fontWeight: 500 }}>
               Sectors
             </a>
-            <a href="#contact" style={{ color: "#cbd5e1", fontSize: "0.86rem", textDecoration: "none", fontWeight: 500 }}>
+            <a href="#contact" style={{ color: "#94a3b8", fontSize: "0.85rem", textDecoration: "none", fontWeight: 500 }}>
               Contact
             </a>
             <Link
               href="/login"
-              className="btn-primary"
               style={{
                 textDecoration: "none",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0.45rem",
-                padding: "0.58rem 1.15rem",
-                fontSize: "0.84rem",
-                boxShadow: "0 4px 18px rgba(200,167,80,0.28)",
+                padding: "0.55rem 1.05rem",
+                borderRadius: "6px",
+                border: "1px solid rgba(201, 169, 98, 0.45)",
+                background: "rgba(201, 169, 98, 0.08)",
+                color: "#e6cf96",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                letterSpacing: "0.02em",
+                transition: "all 0.2s ease",
               }}
             >
-              🔐 Real Estate Agents Login
+              <Lock size={14} />
+              Real Estate Agents Login
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
-      {/* ─── MAIN CONTENT ─────────────────────────────────────────── */}
-      <main style={{ position: "relative", zIndex: 1, maxWidth: "1200px", margin: "0 auto", padding: "2rem 1.25rem 4rem" }}>
+      {/* ─── MAIN ────────────────────────────────────────────────── */}
+      <main style={{ maxWidth: "1180px", margin: "0 auto", padding: "0 1.5rem 4.5rem" }}>
 
         {/* HERO */}
         <section className="landing-hero-grid">
           <div>
             <div style={{
-              display: "inline-flex", alignItems: "center", gap: "0.5rem",
-              padding: "0.35rem 0.9rem", borderRadius: "999px",
-              background: "rgba(200,167,80,0.12)",
-              border: "1px solid rgba(200,167,80,0.3)",
-              color: "#d4b96a", fontSize: "0.78rem", fontWeight: 700,
-              letterSpacing: "0.6px", textTransform: "uppercase", marginBottom: "1.1rem",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#c9a962",
+              marginBottom: "1rem",
             }}>
-              ✦ Islamabad Luxury & Verified Real Estate
+              Private Real Estate Advisory &bull; Islamabad
             </div>
 
             <h1 style={{
-              fontSize: "clamp(1.9rem, 4vw, 3rem)",
-              fontWeight: 800,
-              lineHeight: 1.15,
-              letterSpacing: "-0.6px",
-              marginBottom: "1rem",
+              fontFamily: "var(--font-serif), Georgia, serif",
+              fontSize: "clamp(2.25rem, 4.4vw, 3.5rem)",
+              fontWeight: 600,
+              lineHeight: 1.08,
+              letterSpacing: "-0.02em",
+              color: "#f8fafc",
+              marginBottom: "1.25rem",
             }}>
-              Buy, Sell or Rent in{" "}
-              <span style={{
-                background: "linear-gradient(135deg, #c8a750, #f3dc97)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}>
-                Islamabad
-              </span>{" "}
-              with Direct Deal
+              Discreet, Direct Property Advisory Across Islamabad.
             </h1>
 
-            <p style={{ color: "#94a3b8", fontSize: "1rem", lineHeight: 1.7, marginBottom: "1.5rem", maxWidth: "580px" }}>
-              F-Sectors, E-Sectors, G-Sectors, Blue Area, DHA, Bahria Town ya Gulberg — apni property requirement ya sale offer share karein. Hamari team turant WhatsApp par verified options aur direct deal arrange karegi.
+            <p style={{
+              color: "#94a3b8",
+              fontSize: "1rem",
+              lineHeight: 1.75,
+              marginBottom: "2rem",
+              maxWidth: "540px",
+            }}>
+              Whether acquiring a residence, leasing commercial space, or listing a prime asset in CDA sectors, DHA, Bahria Town, or Gulberg — share your mandate below for immediate, direct consultation.
             </p>
 
-            <div style={{ display: "flex", gap: "0.85rem", flexWrap: "wrap", alignItems: "center" }}>
+            <div style={{ display: "flex", gap: "0.9rem", flexWrap: "wrap", alignItems: "center" }}>
               <a
                 href="#requirement-form"
-                className="btn-primary"
-                style={{ textDecoration: "none", padding: "0.8rem 1.6rem", fontSize: "0.95rem" }}
+                style={{
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  padding: "0.85rem 1.6rem",
+                  borderRadius: "6px",
+                  background: "#c9a962",
+                  color: "#070a10",
+                  fontWeight: 700,
+                  fontSize: "0.9rem",
+                  letterSpacing: "0.02em",
+                }}
               >
-                ✦ Submit Requirement / Property
+                Submit Requirement
+                <ArrowUpRight size={16} />
               </a>
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
@@ -306,87 +339,107 @@ export default function FrontPageClient() {
                 rel="noopener noreferrer"
                 style={{
                   textDecoration: "none",
-                  padding: "0.8rem 1.4rem",
-                  borderRadius: "8px",
-                  background: "rgba(37, 211, 102, 0.12)",
-                  border: "1px solid rgba(37, 211, 102, 0.35)",
-                  color: "#4ade80",
-                  fontWeight: 700,
-                  fontSize: "0.92rem",
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "0.45rem",
+                  gap: "0.5rem",
+                  padding: "0.85rem 1.4rem",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(255, 255, 255, 0.14)",
+                  background: "rgba(255, 255, 255, 0.02)",
+                  color: "#e2e8f0",
+                  fontWeight: 600,
+                  fontSize: "0.88rem",
                 }}
               >
-                📲 WhatsApp: {DISPLAY_PHONE}
+                <Phone size={15} color="#c9a962" />
+                {DISPLAY_PHONE}
               </a>
             </div>
           </div>
 
-          {/* Luxury Brand Showcase Card */}
+          {/* Architectural Brand Panel */}
           <div style={{
-            background: "linear-gradient(145deg, rgba(15, 25, 40, 0.92), rgba(10, 17, 30, 0.96))",
-            border: "1px solid rgba(200, 167, 80, 0.28)",
-            borderRadius: "20px",
-            padding: "2rem",
+            background: "#0c121d",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            borderTop: "2px solid #c9a962",
+            borderRadius: "12px",
+            padding: "2.5rem 2rem",
             textAlign: "center",
-            boxShadow: "0 24px 70px rgba(0, 0, 0, 0.45)",
           }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="Direct Deal Real Estate — Buy / Sell / Invest"
-              style={{ height: "170px", width: "auto", margin: "0 auto 1.25rem", objectFit: "contain" }}
+              style={{ height: "160px", width: "auto", margin: "0 auto 1.75rem", objectFit: "contain" }}
             />
             <div style={{
               display: "grid",
               gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "0.75rem",
-              paddingTop: "1rem",
-              borderTop: "1px solid rgba(255,255,255,0.08)",
+              gap: "1rem",
+              paddingTop: "1.25rem",
+              borderTop: "1px solid rgba(255, 255, 255, 0.07)",
             }}>
               {[
-                { label: "Sectors Covered", value: `${sectors.length}+` },
-                { label: "Direct Advisory", value: "100%" },
-                { label: "WhatsApp Desk", value: "24/7" },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#c8a750" }}>{stat.value}</div>
-                  <div style={{ fontSize: "0.72rem", color: "#8899aa" }}>{stat.label}</div>
+                { title: "Acquire", desc: "Verified Homes & Plots" },
+                { title: "Divest", desc: "Direct Market Reach" },
+                { title: "Invest", desc: "Prime Islamabad Sectors" },
+              ].map((item) => (
+                <div key={item.title}>
+                  <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#c9a962", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "0.2rem" }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: "0.74rem", color: "#8899aa", lineHeight: 1.4 }}>
+                    {item.desc}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ─── LUXURY REQUIREMENT & PROPERTY FORM ─────────────────── */}
-        <section id="requirement-form" style={{ scrollMarginTop: "84px", marginBottom: "3.5rem" }}>
+        {/* ─── CLIENT REQUIREMENT & PROPERTY FORM ─────────────────── */}
+        <section id="requirement-form" style={{ scrollMarginTop: "90px", marginBottom: "4rem" }}>
           <div style={{
-            background: "linear-gradient(165deg, rgba(15, 25, 40, 0.96), rgba(10, 15, 26, 0.98))",
-            border: "1px solid rgba(200, 167, 80, 0.3)",
-            borderRadius: "20px",
-            padding: "2rem",
-            boxShadow: "0 25px 80px rgba(0, 0, 0, 0.5)",
+            background: "#0c121d",
+            border: "1px solid rgba(255, 255, 255, 0.09)",
+            borderRadius: "14px",
+            padding: "clamp(1.5rem, 3vw, 2.75rem)",
           }}>
-            <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-              <div style={{ color: "#c8a750", fontSize: "0.78rem", fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "0.4rem" }}>
-                DIRECT DEAL CONCIERGE DESK
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              flexWrap: "wrap",
+              gap: "1rem",
+              paddingBottom: "1.75rem",
+              marginBottom: "2rem",
+              borderBottom: "1px solid rgba(255, 255, 255, 0.07)",
+            }}>
+              <div>
+                <div style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#c9a962", marginBottom: "0.4rem" }}>
+                  Client Mandate Form
+                </div>
+                <h2 style={{
+                  fontFamily: "var(--font-serif), Georgia, serif",
+                  fontSize: "clamp(1.65rem, 2.8vw, 2.25rem)",
+                  fontWeight: 600,
+                  color: "#f8fafc",
+                }}>
+                  Submit Your Requirement or Property
+                </h2>
               </div>
-              <h2 style={{ fontSize: "clamp(1.4rem, 2.8vw, 2rem)", fontWeight: 800, marginBottom: "0.4rem" }}>
-                Share Your Property Requirement or Listing
-              </h2>
-              <p style={{ color: "#8899aa", fontSize: "0.9rem" }}>
-                Apni pasand ka sector, budget ya sale property ki details bharein — Submit par message seedha hamare WhatsApp par receive hoga.
+              <p style={{ color: "#8899aa", fontSize: "0.86rem", maxWidth: "420px", lineHeight: 1.6 }}>
+                Provide your preferred Islamabad sector, area, and budget or asking price. Your brief is sent directly to our WhatsApp advisory desk.
               </p>
             </div>
 
             <form onSubmit={handleSubmit}>
-              {/* 1. Purpose selector */}
-              <div style={{ marginBottom: "1.75rem" }}>
-                <label className="label" style={{ marginBottom: "0.65rem" }}>1. Aap Kya Karna Chahte Hain? *</label>
+              {/* 01. Transaction Purpose */}
+              <div style={{ marginBottom: "2rem" }}>
+                <label style={labelLuxuryStyle}>01 &mdash; Transaction Type *</label>
                 <div style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
                   gap: "0.65rem",
                 }}>
                   {PURPOSES.map((p) => {
@@ -398,245 +451,224 @@ export default function FrontPageClient() {
                         onClick={() => setForm((prev) => ({ ...prev, purpose: p.value }))}
                         style={{
                           textAlign: "left",
-                          padding: "0.85rem 1rem",
-                          borderRadius: "12px",
-                          border: `1px solid ${active ? "#c8a750" : "rgba(255,255,255,0.08)"}`,
-                          background: active ? "rgba(200, 167, 80, 0.16)" : "rgba(255,255,255,0.03)",
+                          padding: "0.9rem 1rem",
+                          borderRadius: "8px",
+                          border: `1px solid ${active ? "#c9a962" : "rgba(255,255,255,0.08)"}`,
+                          background: active ? "rgba(201, 169, 98, 0.1)" : "#080c14",
                           cursor: "pointer",
-                          transition: "all 0.2s",
+                          transition: "all 0.2s ease",
                         }}
                       >
-                        <div style={{ fontSize: "1.2rem", marginBottom: "0.25rem" }}>{p.icon}</div>
-                        <div style={{ fontWeight: 700, fontSize: "0.88rem", color: active ? "#f3dc97" : "#f0f4f8" }}>
+                        <div style={{ fontWeight: 700, fontSize: "0.88rem", color: active ? "#e8d29c" : "#f1f5f9", marginBottom: "0.2rem" }}>
                           {p.label}
                         </div>
-                        <div style={{ fontSize: "0.73rem", color: "#8899aa" }}>{p.sub}</div>
+                        <div style={{ fontSize: "0.74rem", color: "#64748b" }}>{p.sub}</div>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* 2. Client info + Location + Specs */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem", marginBottom: "1.25rem" }}>
-                {/* Left Card: Client & Location */}
-                <div style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                  borderRadius: "14px",
-                  padding: "1.25rem",
-                }}>
-                  <div className="form-section-title">👤 Client & Islamabad Location</div>
+              {/* 02. Client Details & Location */}
+              <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
+                <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "1rem" }}>
+                  02 &mdash; Client Details &amp; Islamabad Location
+                </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                    <div>
-                      <label className="label">Full Name *</label>
-                      <input
-                        name="clientName"
-                        className="input-field"
-                        placeholder="e.g. Tariq Mehmood"
-                        value={form.clientName}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="label">Your Mobile / WhatsApp *</label>
-                      <input
-                        name="clientPhone"
-                        type="tel"
-                        className="input-field"
-                        placeholder="0300-1234567"
-                        value={form.clientPhone}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
+                <div className="landing-form-grid-3" style={{ marginBottom: "1rem" }}>
+                  <div>
+                    <label style={labelLuxuryStyle}>Full Name *</label>
+                    <input
+                      name="clientName"
+                      style={inputLuxuryStyle}
+                      placeholder="e.g. Tariq Mehmood"
+                      value={form.clientName}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
-
-                  <div style={{ marginBottom: "0.75rem" }}>
-                    <label className="label">Email (Optional)</label>
+                  <div>
+                    <label style={labelLuxuryStyle}>Mobile / WhatsApp *</label>
+                    <input
+                      name="clientPhone"
+                      type="tel"
+                      style={inputLuxuryStyle}
+                      placeholder="0300-1234567"
+                      value={form.clientPhone}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Email Address (Optional)</label>
                     <input
                       name="clientEmail"
                       type="email"
-                      className="input-field"
-                      placeholder="name@email.com"
+                      style={inputLuxuryStyle}
+                      placeholder="name@company.com"
                       value={form.clientEmail}
                       onChange={handleChange}
                     />
                   </div>
+                </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                    <div>
-                      <label className="label">Islamabad Zone / Area</label>
-                      <select name="zone" className="input-field" value={form.zone} onChange={handleChange}>
-                        <option value="">All Islamabad</option>
-                        {zones.map((z) => <option key={z} value={z}>{z}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="label">Sector / Society *</label>
-                      <select
-                        name="sector"
-                        className="input-field"
-                        value={form.sector}
-                        onChange={handleChange}
-                        required
-                      >
-                        <option value="">Select Sector / Society</option>
-                        {filteredSectors.map((s) => (
-                          <option key={s.id} value={s.name}>{s.name}</option>
-                        ))}
-                        <option value="__custom__">+ Other Area / Custom</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {form.sector === "__custom__" && (
-                    <div style={{ marginBottom: "0.75rem" }}>
-                      <label className="label">Specify Sector / Society *</label>
-                      <input
-                        name="customSector"
-                        className="input-field"
-                        placeholder="e.g. TopCity-1, Mumtaz City, Park View City"
-                        value={form.customSector}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                  )}
-
+                <div className="landing-form-grid-3">
                   <div>
-                    <label className="label">
-                      {isSeller ? "Block / Phase / Street / Plot No." : "Preferred Block / Phase (Optional)"}
+                    <label style={labelLuxuryStyle}>Islamabad Zone</label>
+                    <select name="zone" style={inputLuxuryStyle} value={form.zone} onChange={handleChange}>
+                      <option value="">All Islamabad</option>
+                      {zones.map((z) => <option key={z} value={z}>{z}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Sector / Society *</label>
+                    <select
+                      name="sector"
+                      style={inputLuxuryStyle}
+                      value={form.sector}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="">Select Sector / Society</option>
+                      {filteredSectors.map((s) => (
+                        <option key={s.id} value={s.name}>{s.name}</option>
+                      ))}
+                      <option value="__custom__">Other / Specify Area</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>
+                      {isSeller ? "Block / Phase / Street" : "Preferred Block / Phase (Optional)"}
                     </label>
                     <input
                       name="blockStreet"
-                      className="input-field"
-                      placeholder={isSeller ? "e.g. Street 14, Block B, House 22" : "e.g. Markaz, Street 1-20, Phase 2"}
+                      style={inputLuxuryStyle}
+                      placeholder={isSeller ? "e.g. Street 14, Block B" : "e.g. Phase 2, Near Markaz"}
                       value={form.blockStreet}
                       onChange={handleChange}
                     />
                   </div>
                 </div>
 
-                {/* Right Card: Property Specifications */}
-                <div style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                  borderRadius: "14px",
-                  padding: "1.25rem",
-                }}>
-                  <div className="form-section-title">🏛️ Property Specifications</div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                    <div>
-                      <label className="label">Property Type *</label>
-                      <select name="propertyType" className="input-field" value={form.propertyType} onChange={handleChange} required>
-                        {PROPERTY_TYPES.map((t) => (
-                          <option key={t.value} value={t.value}>{t.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="label">Timeline</label>
-                      <select name="timeline" className="input-field" value={form.timeline} onChange={handleChange}>
-                        <option value="Immediate / Urgent">Immediate / Urgent</option>
-                        <option value="Within 1 Month">Within 1 Month</option>
-                        <option value="Within 3 Months">Within 3 Months</option>
-                        <option value="Flexible / Investment">Flexible / Investment</option>
-                      </select>
-                    </div>
+                {form.sector === "__custom__" && (
+                  <div style={{ marginTop: "1rem" }}>
+                    <label style={labelLuxuryStyle}>Specify Sector or Society *</label>
+                    <input
+                      name="customSector"
+                      style={inputLuxuryStyle}
+                      placeholder="e.g. TopCity-1, Mumtaz City, Park View City"
+                      value={form.customSector}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
+                )}
+              </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                    <div>
-                      <label className="label">Area Size *</label>
-                      <input
-                        name="areaSize"
-                        type="number"
-                        step="any"
-                        min="1"
-                        className="input-field"
-                        placeholder="e.g. 10 or 1"
-                        value={form.areaSize}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="label">Area Unit *</label>
-                      <select name="areaUnit" className="input-field" value={form.areaUnit} onChange={handleChange}>
-                        <option value="MARLA">Marla</option>
-                        <option value="KANAL">Kanal</option>
-                        <option value="SQFT">Sq. Ft</option>
-                        <option value="SQYD">Sq. Yd</option>
-                      </select>
-                    </div>
+              {/* 03. Property Specifications */}
+              <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
+                <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "1rem" }}>
+                  03 &mdash; Property Specifications
+                </div>
+
+                <div className="landing-form-grid-4" style={{ marginBottom: "1rem" }}>
+                  <div>
+                    <label style={labelLuxuryStyle}>Property Type *</label>
+                    <select name="propertyType" style={inputLuxuryStyle} value={form.propertyType} onChange={handleChange} required>
+                      {PROPERTY_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
                   </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                    <div>
-                      <label className="label">{isSeller ? "Asking Demand *" : "Your Budget *"}</label>
-                      <input
-                        name="price"
-                        type="number"
-                        step="any"
-                        min="1"
-                        className="input-field"
-                        placeholder={isSeller ? "e.g. 8.5" : "e.g. 5"}
-                        value={form.price}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="label">Price Unit *</label>
-                      <select name="priceUnit" className="input-field" value={form.priceUnit} onChange={handleChange}>
-                        <option value="CRORE">Crore (PKR)</option>
-                        <option value="LAKH">Lakh (PKR)</option>
-                        <option value="PKR">PKR (Exact)</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Area Size *</label>
+                    <input
+                      name="areaSize"
+                      type="number"
+                      step="any"
+                      min="1"
+                      style={inputLuxuryStyle}
+                      placeholder="e.g. 10"
+                      value={form.areaSize}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Area Unit *</label>
+                    <select name="areaUnit" style={inputLuxuryStyle} value={form.areaUnit} onChange={handleChange}>
+                      <option value="MARLA">Marla</option>
+                      <option value="KANAL">Kanal</option>
+                      <option value="SQFT">Sq. Ft</option>
+                      <option value="SQYD">Sq. Yd</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Timeline</label>
+                    <select name="timeline" style={inputLuxuryStyle} value={form.timeline} onChange={handleChange}>
+                      <option value="Immediate">Immediate</option>
+                      <option value="Within 1 Month">Within 1 Month</option>
+                      <option value="Within 3 Months">Within 3 Months</option>
+                      <option value="Long-Term Investment">Long-Term Investment</option>
+                    </select>
+                  </div>
+                </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                    <div>
-                      <label className="label">Bedrooms (Optional)</label>
-                      <select name="bedrooms" className="input-field" value={form.bedrooms} onChange={handleChange}>
-                        <option value="">Any / Not Applicable</option>
-                        <option value="Studio">Studio</option>
-                        {[1, 2, 3, 4, 5, 6].map((n) => (
-                          <option key={n} value={`${n}+`}>{n}+ Bedrooms</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="label">Condition / Furnish</label>
-                      <select name="condition" className="input-field" value={form.condition} onChange={handleChange}>
-                        <option value="">Any</option>
-                        <option value="Brand New">Brand New</option>
-                        <option value="Furnished">Furnished</option>
-                        <option value="Semi Furnished">Semi Furnished</option>
-                        <option value="Unfurnished">Unfurnished</option>
-                        <option value="Grey Structure">Grey Structure</option>
-                        <option value="Possession Plot">Possession Plot</option>
-                      </select>
-                    </div>
+                <div className="landing-form-grid-4">
+                  <div>
+                    <label style={labelLuxuryStyle}>{isSeller ? "Asking Price *" : "Target Budget *"}</label>
+                    <input
+                      name="price"
+                      type="number"
+                      step="any"
+                      min="1"
+                      style={inputLuxuryStyle}
+                      placeholder={isSeller ? "e.g. 8.5" : "e.g. 5"}
+                      value={form.price}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Price Unit *</label>
+                    <select name="priceUnit" style={inputLuxuryStyle} value={form.priceUnit} onChange={handleChange}>
+                      <option value="CRORE">Crore (PKR)</option>
+                      <option value="LAKH">Lakh (PKR)</option>
+                      <option value="PKR">PKR (Exact)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Bedrooms</label>
+                    <select name="bedrooms" style={inputLuxuryStyle} value={form.bedrooms} onChange={handleChange}>
+                      <option value="">Any / Not Applicable</option>
+                      <option value="Studio">Studio</option>
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={`${n}+`}>{n}+ Bedrooms</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelLuxuryStyle}>Condition / Furnishing</label>
+                    <select name="condition" style={inputLuxuryStyle} value={form.condition} onChange={handleChange}>
+                      <option value="">Any</option>
+                      <option value="Brand New">Brand New</option>
+                      <option value="Furnished">Furnished</option>
+                      <option value="Semi-Furnished">Semi-Furnished</option>
+                      <option value="Unfurnished">Unfurnished</option>
+                      <option value="Grey Structure">Grey Structure</option>
+                      <option value="Possession Plot">Possession Plot</option>
+                    </select>
                   </div>
                 </div>
               </div>
 
-              {/* 3. Preferences Chips + Description */}
-              <div style={{
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(255,255,255,0.07)",
-                borderRadius: "14px",
-                padding: "1.25rem",
-                marginBottom: "1.5rem",
-              }}>
-                <label className="label" style={{ marginBottom: "0.6rem" }}>Key Features / Preferences (Optional)</label>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginBottom: "1rem" }}>
+              {/* 04. Preferences & Notes */}
+              <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
+                <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "0.75rem" }}>
+                  04 &mdash; Key Preferences &amp; Notes
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginBottom: "1.1rem" }}>
                   {QUICK_FEATURES.map((tag) => {
                     const active = selectedTags.includes(tag);
                     return (
@@ -645,52 +677,76 @@ export default function FrontPageClient() {
                         key={tag}
                         onClick={() => toggleTag(tag)}
                         style={{
-                          padding: "0.35rem 0.8rem",
-                          borderRadius: "999px",
-                          border: `1px solid ${active ? "#c8a750" : "rgba(255,255,255,0.1)"}`,
-                          background: active ? "rgba(200,167,80,0.18)" : "rgba(255,255,255,0.03)",
-                          color: active ? "#f3dc97" : "#94a3b8",
+                          padding: "0.4rem 0.85rem",
+                          borderRadius: "6px",
+                          border: `1px solid ${active ? "#c9a962" : "rgba(255,255,255,0.09)"}`,
+                          background: active ? "rgba(201,169,98,0.12)" : "#080c14",
+                          color: active ? "#e8d29c" : "#94a3b8",
                           fontSize: "0.78rem",
-                          fontWeight: 600,
+                          fontWeight: 500,
                           cursor: "pointer",
-                          transition: "all 0.15s",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "0.35rem",
+                          transition: "all 0.15s ease",
                         }}
                       >
-                        {active ? "✓ " : ""}{tag}
+                        {active && <Check size={12} />}
+                        {tag}
                       </button>
                     );
                   })}
                 </div>
 
-                <label className="label">
-                  {isSeller ? "Complete Property Details (Location, Demand, Features)" : "Additional Requirement Notes"}
+                <label style={labelLuxuryStyle}>
+                  {isSeller ? "Property Description & Demand Notes" : "Additional Requirements"}
                 </label>
                 <textarea
                   name="details"
                   rows={3}
-                  className="input-field"
+                  style={{ ...inputLuxuryStyle, resize: "vertical" }}
                   placeholder={
                     isSeller
-                      ? "Apni sale/rent property ki complete details likhein — plot/house number, frontage, rental income, ya urgent deal info..."
-                      : "Koi khaas requirement ho — jaise double-unit house, sun-facing, quiet street, ya cash/installment preference..."
+                      ? "Share exact plot/house specifications, street details, frontage, or rental yield..."
+                      : "Share any specific preferences such as double-unit design, sun orientation, or payment terms..."
                   }
                   value={form.details}
                   onChange={handleChange}
-                  style={{ resize: "vertical" }}
                 />
               </div>
 
               {/* Submit Row */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                flexWrap: "wrap",
+                paddingTop: "1.5rem",
+                borderTop: "1px solid rgba(255, 255, 255, 0.07)",
+              }}>
                 <div style={{ fontSize: "0.82rem", color: "#8899aa" }}>
-                  📲 Submit karne par aapka message seedha <strong style={{ color: "#c8a750" }}>{DISPLAY_PHONE}</strong> (WhatsApp) par send hoga.
+                  Direct WhatsApp Desk: <strong style={{ color: "#e2e8f0" }}>{DISPLAY_PHONE}</strong>
                 </div>
                 <button
                   type="submit"
-                  className="btn-primary"
-                  style={{ padding: "0.9rem 2rem", fontSize: "1rem", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
+                  style={{
+                    padding: "0.9rem 2rem",
+                    borderRadius: "6px",
+                    border: "none",
+                    background: "#c9a962",
+                    color: "#070a10",
+                    fontWeight: 700,
+                    fontSize: "0.92rem",
+                    letterSpacing: "0.02em",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                  }}
                 >
-                  📲 Send Requirement on WhatsApp →
+                  Send Inquiry via WhatsApp
+                  <ArrowUpRight size={16} />
                 </button>
               </div>
             </form>
@@ -699,17 +755,17 @@ export default function FrontPageClient() {
               <div style={{
                 marginTop: "1.25rem",
                 padding: "1rem 1.25rem",
-                borderRadius: "12px",
-                background: "rgba(34, 197, 94, 0.1)",
-                border: "1px solid rgba(34, 197, 94, 0.3)",
+                borderRadius: "8px",
+                background: "rgba(201, 169, 98, 0.08)",
+                border: "1px solid rgba(201, 169, 98, 0.3)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: "1rem",
                 flexWrap: "wrap",
               }}>
-                <div style={{ fontSize: "0.86rem", color: "#bbf7d0" }}>
-                  ✅ Requirement ready! Agar WhatsApp auto-open nahi hua toh right side button par click karein.
+                <div style={{ fontSize: "0.86rem", color: "#e8d29c" }}>
+                  Your inquiry has been prepared for WhatsApp.
                 </div>
                 <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
                   <a
@@ -718,23 +774,38 @@ export default function FrontPageClient() {
                     rel="noopener noreferrer"
                     style={{
                       padding: "0.5rem 1rem",
-                      borderRadius: "8px",
-                      background: "#22c55e",
-                      color: "#052e16",
+                      borderRadius: "6px",
+                      background: "#c9a962",
+                      color: "#070a10",
                       fontWeight: 700,
-                      fontSize: "0.84rem",
+                      fontSize: "0.82rem",
                       textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.35rem",
                     }}
                   >
-                    Open WhatsApp Now ↗
+                    Open WhatsApp
+                    <ArrowUpRight size={14} />
                   </a>
                   <button
                     type="button"
                     onClick={copyMessage}
-                    className="btn-secondary"
-                    style={{ padding: "0.5rem 0.9rem", fontSize: "0.82rem" }}
+                    style={{
+                      padding: "0.5rem 0.9rem",
+                      borderRadius: "6px",
+                      border: "1px solid rgba(255,255,255,0.16)",
+                      background: "transparent",
+                      color: "#e2e8f0",
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.35rem",
+                    }}
                   >
-                    {copied ? "✓ Copied!" : "Copy Message"}
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {copied ? "Copied" : "Copy Summary"}
                   </button>
                 </div>
               </div>
@@ -742,67 +813,91 @@ export default function FrontPageClient() {
           </div>
         </section>
 
-        {/* ─── ISLAMABAD SECTORS QUICK PICK ────────────────────────── */}
-        <section id="sectors" style={{ scrollMarginTop: "84px", marginBottom: "3.5rem" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "1rem", flexWrap: "wrap", gap: "0.75rem" }}>
+        {/* ─── ISLAMABAD COVERAGE ──────────────────────────────────── */}
+        <section id="sectors" style={{ scrollMarginTop: "90px", marginBottom: "4rem" }}>
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            marginBottom: "1.25rem",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+          }}>
             <div>
-              <div style={{ color: "#c8a750", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" }}>
-                PRIME ISLAMABAD LOCATIONS
+              <div style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#c9a962", marginBottom: "0.35rem" }}>
+                Coverage Across Islamabad
               </div>
-              <h2 style={{ fontSize: "1.4rem", fontWeight: 800 }}>Click Any Sector to Select in Form</h2>
+              <h2 style={{ fontFamily: "var(--font-serif), Georgia, serif", fontSize: "1.75rem", fontWeight: 600 }}>
+                Select a Sector or Society
+              </h2>
             </div>
-            <span style={{ color: "#8899aa", fontSize: "0.82rem" }}>CDA Sectors • DHA • Bahria • Private Societies</span>
+            <span style={{ color: "#64748b", fontSize: "0.82rem" }}>
+              Select any location to pre-fill the inquiry form
+            </span>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem" }}>
-            {FEATURED_SECTORS.map((sec) => (
-              <button
-                type="button"
-                key={sec}
-                onClick={() => pickFeaturedSector(sec)}
-                style={{
-                  padding: "0.55rem 1rem",
-                  borderRadius: "10px",
-                  background: form.sector === sec ? "rgba(200,167,80,0.18)" : "rgba(15, 25, 40, 0.85)",
-                  border: `1px solid ${form.sector === sec ? "#c8a750" : "rgba(200,167,80,0.2)"}`,
-                  color: form.sector === sec ? "#f3dc97" : "#e2e8f0",
-                  fontWeight: 600,
-                  fontSize: "0.84rem",
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
-              >
-                📍 {sec}
-              </button>
-            ))}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
+            {FEATURED_SECTORS.map((sec) => {
+              const active = form.sector === sec;
+              return (
+                <button
+                  type="button"
+                  key={sec}
+                  onClick={() => pickFeaturedSector(sec)}
+                  style={{
+                    padding: "0.6rem 1.05rem",
+                    borderRadius: "6px",
+                    background: active ? "rgba(201,169,98,0.12)" : "#0c121d",
+                    border: `1px solid ${active ? "#c9a962" : "rgba(255,255,255,0.08)"}`,
+                    color: active ? "#e8d29c" : "#cbd5e1",
+                    fontWeight: 500,
+                    fontSize: "0.84rem",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  <MapPin size={13} color="#c9a962" />
+                  {sec}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* ─── CONTACT & FOOTER ────────────────────────────────────── */}
+        {/* ─── CORPORATE CONTACT & FOOTER ──────────────────────────── */}
         <section
           id="contact"
           className="landing-contact-grid"
           style={{
-            scrollMarginTop: "84px",
-            background: "rgba(15, 25, 40, 0.85)",
-            border: "1px solid rgba(200, 167, 80, 0.22)",
-            borderRadius: "18px",
-            padding: "2rem",
+            scrollMarginTop: "90px",
+            background: "#0c121d",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            borderRadius: "14px",
+            padding: "2.25rem",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="Direct Deal Real Estate"
-              style={{ height: "86px", width: "auto", objectFit: "contain" }}
+              style={{ height: "78px", width: "auto", objectFit: "contain" }}
             />
             <div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 800, marginBottom: "0.3rem" }}>
-                Direct Deal <span style={{ color: "#c8a750" }}>Real Estate</span>
+              <h3 style={{
+                fontFamily: "var(--font-serif), Georgia, serif",
+                fontSize: "1.4rem",
+                fontWeight: 600,
+                marginBottom: "0.3rem",
+                color: "#f8fafc",
+              }}>
+                Direct Deal Real Estate
               </h3>
               <p style={{ color: "#8899aa", fontSize: "0.86rem", lineHeight: 1.6 }}>
-                Trusted Real Estate Advisory — Buy, Sell, Rent & Invest across Islamabad, Pakistan.
+                Islamabad, Pakistan &bull; Buy &bull; Sell &bull; Lease &bull; Invest
               </p>
             </div>
           </div>
@@ -810,9 +905,18 @@ export default function FrontPageClient() {
           <div className="landing-contact-actions">
             <a
               href={`tel:+${WHATSAPP_NUMBER}`}
-              style={{ color: "#f0f4f8", fontSize: "1.1rem", fontWeight: 800, textDecoration: "none" }}
+              style={{
+                color: "#f8fafc",
+                fontSize: "1.1rem",
+                fontWeight: 700,
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.5rem",
+              }}
             >
-              📞 {DISPLAY_PHONE}
+              <Phone size={16} color="#c9a962" />
+              {DISPLAY_PHONE}
             </a>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <a
@@ -820,24 +924,38 @@ export default function FrontPageClient() {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  padding: "0.55rem 1.1rem",
-                  borderRadius: "8px",
-                  background: "rgba(37,211,102,0.14)",
-                  border: "1px solid rgba(37,211,102,0.35)",
-                  color: "#4ade80",
+                  padding: "0.58rem 1.1rem",
+                  borderRadius: "6px",
+                  background: "#c9a962",
+                  color: "#070a10",
                   fontWeight: 700,
-                  fontSize: "0.84rem",
+                  fontSize: "0.82rem",
                   textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
                 }}
               >
-                📲 Chat on WhatsApp
+                WhatsApp Consultation
+                <ArrowUpRight size={14} />
               </a>
               <Link
                 href="/login"
-                className="btn-secondary"
-                style={{ textDecoration: "none", padding: "0.55rem 1.1rem", fontSize: "0.84rem" }}
+                style={{
+                  textDecoration: "none",
+                  padding: "0.58rem 1.1rem",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(255, 255, 255, 0.14)",
+                  color: "#e2e8f0",
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                }}
               >
-                🔐 Real Estate Agents Login
+                <Lock size={13} color="#c9a962" />
+                Real Estate Agents Login
               </Link>
             </div>
           </div>
@@ -848,8 +966,9 @@ export default function FrontPageClient() {
           color: "#64748b",
           fontSize: "0.78rem",
           marginTop: "2rem",
+          letterSpacing: "0.02em",
         }}>
-          © 2026 Direct Deal Real Estate — Islamabad Property Hub. All rights reserved.
+          &copy; 2026 Direct Deal Real Estate. All rights reserved.
         </footer>
       </main>
     </div>

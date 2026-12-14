@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide — Islamabad Property Hub
+# 🚀 Deployment Guide — Direct Deal Real Estate
 
 Next.js 16 + Prisma 7 + Supabase (Postgres) + NextAuth v5, deployed on Vercel.
 

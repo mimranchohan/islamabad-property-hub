@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     const backupData = {
       exportedAt: new Date().toISOString(),
       version: "1.0",
-      platform: "Islamabad Property Hub",
+      platform: "Direct Deal Real Estate",
       counts: {
         agents: agents.length,
         properties: properties.length,

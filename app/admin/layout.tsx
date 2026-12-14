@@ -77,15 +77,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {/* Logo */}
           <div className="sidebar-logo" style={{ flexShrink: 0 }}>
-            <span style={{
-              width: 36, height: 36,
-              background: "linear-gradient(135deg,#1a3a5c,#0f2236)",
-              borderRadius: 8, display: "flex", alignItems: "center",
-              justifyContent: "center", fontSize: "1.1rem",
-              border: "1px solid rgba(200,167,80,0.3)", flexShrink: 0,
-            }}>🏢</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Direct Deal"
+              style={{ height: 36, width: "auto", objectFit: "contain", flexShrink: 0 }}
+            />
             <div>
-              <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#f0f4f8", lineHeight: 1.2 }}>Property Hub</div>
+              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f0f4f8", lineHeight: 1.2 }}>Direct Deal</div>
               <div style={{ fontSize: "0.7rem", color: "#c8a750" }}>Admin Panel</div>
             </div>
           </div>

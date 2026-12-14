@@ -27,7 +27,7 @@ async function main() {
       role: "ADMIN",
       isActive: true,
       isSuperAdmin: true,
-      agencyName: "Islamabad Property Hub",
+      agencyName: "Direct Deal Real Estate",
     },
   });
 

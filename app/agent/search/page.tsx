@@ -67,7 +67,7 @@ export default function SearchPage() {
 
   function shareOnWhatsApp(p: Property) {
     const msg = encodeURIComponent(
-      `🏠 *${p.title}*\n📍 ${p.sector}\n💰 ${formatPrice(p.price, p.priceUnit)}\n📐 ${formatArea(p.areaSize, p.areaUnit)}${p.bedrooms ? `\n🛏 ${p.bedrooms} Beds` : ""}\n\n_Islamabad Property Hub_`
+      `🏠 *${p.title}*\n📍 ${p.sector}\n💰 ${formatPrice(p.price, p.priceUnit)}\n📐 ${formatArea(p.areaSize, p.areaUnit)}${p.bedrooms ? `\n🛏 ${p.bedrooms} Beds` : ""}\n\n_Direct Deal Real Estate_`
     );
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   }
