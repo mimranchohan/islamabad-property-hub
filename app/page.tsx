@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import FrontPageClient from "./components/FrontPageClient";
+
 export default function Home() {
-  redirect("/login");
+  return <FrontPageClient />;
 }

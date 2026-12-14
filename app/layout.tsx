@@ -6,9 +6,9 @@ import Providers from "./providers";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Islamabad Property Hub | Agent Inventory Platform",
+  title: "Direct Deal Real Estate | Islamabad Property Hub",
   description:
-    "Private property inventory platform for verified real estate agents in Islamabad, Pakistan.",
+    "Luxury real estate advisory & private property inventory platform in Islamabad, Pakistan — Buy, Sell, Rent & Invest.",
 };
 
 export default function RootLayout({

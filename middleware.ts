@@ -19,10 +19,10 @@ export async function middleware(req: NextRequest) {
   const isAdminPage = path.startsWith("/admin");
   const isAgentPage = path.startsWith("/agent");
   const isApiAuth = path.startsWith("/api/auth");
-  const isRoot = path === "/";
+  const isHealthCheck = path === "/api/health";
 
-  // Always allow auth API routes
-  if (isApiAuth) return NextResponse.next();
+  // Always allow auth API & healthcheck routes
+  if (isApiAuth || isHealthCheck) return NextResponse.next();
 
   // Logged in → redirect away from login
   if (isLoggedIn && isLoginPage) {
@@ -30,8 +30,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL(dest, req.url));
   }
 
-  // Not logged in → send to login
-  if (!isLoggedIn && (isAdminPage || isAgentPage || isRoot)) {
+  // Not logged in → send protected routes to login (public "/" stays open)
+  if (!isLoggedIn && (isAdminPage || isAgentPage)) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
@@ -43,17 +43,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/admin", req.url));
   }
 
-  // Root redirect
-  if (isRoot && isLoggedIn) {
-    const dest = role === "ADMIN" ? "/admin" : "/agent";
-    return NextResponse.redirect(new URL(dest, req.url));
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|public).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)",
   ],
 };

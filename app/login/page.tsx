@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -72,24 +73,17 @@ export default function LoginPage() {
 
       <div className="animate-fade-in" style={{ width: "100%", maxWidth: "440px", padding: "1rem" }}>
         {/* Logo/Header */}
-        <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-          <div style={{
-            width: "64px",
-            height: "64px",
-            background: "linear-gradient(135deg, #1a3a5c, #0f2236)",
-            borderRadius: "16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "1.8rem",
-            margin: "0 auto 1rem",
-            border: "1px solid rgba(200,167,80,0.3)",
-            boxShadow: "0 0 30px rgba(200,167,80,0.1)",
-          }}>
-            🏢
-          </div>
+        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <Link href="/" style={{ display: "inline-block", marginBottom: "0.75rem" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Direct Deal Real Estate"
+              style={{ height: "96px", width: "auto", margin: "0 auto", objectFit: "contain" }}
+            />
+          </Link>
           <h1 style={{
-            fontSize: "1.6rem",
+            fontSize: "1.5rem",
             fontWeight: 800,
             color: "#f0f4f8",
             letterSpacing: "-0.5px",
@@ -98,7 +92,7 @@ export default function LoginPage() {
             Islamabad Property Hub
           </h1>
           <p style={{ color: "#8899aa", fontSize: "0.875rem" }}>
-            Agent Inventory Platform — Authorized Access Only
+            Real Estate Agents Portal — Authorized Access Only
           </p>
         </div>
 
@@ -189,6 +183,11 @@ export default function LoginPage() {
           }}>
             No account? Contact your administrator for access.
           </p>
+          <div style={{ textAlign: "center", marginTop: "0.9rem" }}>
+            <Link href="/" style={{ color: "#c8a750", fontSize: "0.82rem", textDecoration: "none", fontWeight: 600 }}>
+              ← Back to Main Website
+            </Link>
+          </div>
         </div>
 
         <p style={{

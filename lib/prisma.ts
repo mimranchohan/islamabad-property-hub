@@ -13,9 +13,8 @@ function createPrismaClient() {
   // in serverless exhausts the pool → EMAXCONNSESSION. Keep DIRECT_URL for
   // migrations/seed only.
   const connectionString = process.env.DATABASE_URL || process.env.DIRECT_URL!;
-  // Use up to 5 pooled connections over Supabase Transaction Pooler (port 6543)
-  // so Promise.all queries run in parallel instead of serializing behind max: 1.
-  const adapter = new PrismaPg({ connectionString, max: 5 });
+  // Pool size 10 works well for both dedicated VPS Postgres and PgBouncer transaction mode.
+  const adapter = new PrismaPg({ connectionString, max: 10 });
   return new PrismaClient({ adapter });
 }
 
