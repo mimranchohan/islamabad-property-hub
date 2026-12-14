@@ -16,10 +16,11 @@ const DISPLAY_PHONE = "+92-345-5300394";
 
 const PURPOSES = [
   { value: "BUY", label: "Buy Property", sub: "Acquire an asset" },
-  { value: "RENT", label: "Rent Property", sub: "Residential / Commercial lease" },
   { value: "SELL", label: "Sell Property", sub: "List an asset for sale" },
-  { value: "RENT_OUT", label: "Lease Out", sub: "Offer property for rent" },
+  { value: "RENT", label: "Rent Property", sub: "Residential / Commercial lease" },
+  { value: "CONSTRUCTION", label: "Construction", sub: "Turnkey & grey structure" },
   { value: "INVEST", label: "Investment", sub: "Portfolio consultation" },
+  { value: "PROPERTY_MANAGEMENT", label: "Property Management Service", sub: "End-to-end asset care" },
 ];
 
 const QUICK_FEATURES = [
@@ -101,7 +102,7 @@ export default function FrontPageClient() {
     ? sectors.filter((s) => s.zone === form.zone)
     : sectors;
 
-  const isSeller = form.purpose === "SELL" || form.purpose === "RENT_OUT";
+  const isSeller = form.purpose === "SELL";
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -434,14 +435,9 @@ export default function FrontPageClient() {
             </div>
 
             <form onSubmit={handleSubmit}>
-              {/* 01. Transaction Purpose */}
+              {/* Purpose Selector */}
               <div style={{ marginBottom: "2rem" }}>
-                <label style={labelLuxuryStyle}>01 &mdash; Transaction Type *</label>
-                <div style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                  gap: "0.65rem",
-                }}>
+                <div className="landing-form-grid-3" style={{ gap: "0.75rem" }}>
                   {PURPOSES.map((p) => {
                     const active = form.purpose === p.value;
                     return (
@@ -469,10 +465,10 @@ export default function FrontPageClient() {
                 </div>
               </div>
 
-              {/* 02. Client Details & Location */}
+              {/* Client Details */}
               <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
                 <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "1rem" }}>
-                  02 &mdash; Client Details &amp; Islamabad Location
+                  Client Details
                 </div>
 
                 <div className="landing-form-grid-3" style={{ marginBottom: "1rem" }}>
@@ -565,10 +561,10 @@ export default function FrontPageClient() {
                 )}
               </div>
 
-              {/* 03. Property Specifications */}
+              {/* Property Type */}
               <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
                 <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "1rem" }}>
-                  03 &mdash; Property Specifications
+                  Property Type
                 </div>
 
                 <div className="landing-form-grid-4" style={{ marginBottom: "1rem" }}>
@@ -662,10 +658,10 @@ export default function FrontPageClient() {
                 </div>
               </div>
 
-              {/* 04. Preferences & Notes */}
+              {/* Key Preferences & Notes */}
               <div style={{ paddingTop: "1.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.07)", marginBottom: "2rem" }}>
                 <div style={{ ...labelLuxuryStyle, color: "#c9a962", marginBottom: "0.75rem" }}>
-                  04 &mdash; Key Preferences &amp; Notes
+                  Key Preferences &amp; Notes
                 </div>
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginBottom: "1.1rem" }}>
